@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.website.main')
 
 @section('content')
 @if(session('status'))

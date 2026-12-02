@@ -39,7 +39,7 @@
                                                  <td class="text-center">
                                                         <label class="switch findprop">
                                                        
-                                                        <input type="checkbox" class="enquiry" {{$enquiries->status=='1'?'checked':''}}>
+                                                        <input type="checkbox" class="enquiry" {{($enquiries->status ?? 0) == 1 ? 'checked' : ''}}>
                                                         <span class="slider round"></span>
                                                         </label>
                                                  </td>
@@ -72,18 +72,13 @@
            var val = '0';
          }
         
-         $.ajaxSetup({
-    
-});
-               $.ajax({
-        method:'GET',        
-        url:"{{ url('admin/Enquiry_setting') }}",
-        data:{status:val},
-        success:function(data){
-
-        }
-     });
-       });
+        $.ajax({
+            method: 'POST',
+            url: "{{ url('admin/Enquiry_setting') }}",
+            data: { status: val, _token: "{{ csrf_token() }}" },
+            error: () => { this.checked = !this.checked; }
+        });
+    });
 </script>
 
 

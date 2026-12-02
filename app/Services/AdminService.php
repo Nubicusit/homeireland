@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Adverisement;
 use App\Contracts\AdminDashboardServiceInterface;
 use App\Contracts\AdminServiceInterface;
 use App\Contracts\CacheServiceInterface;
@@ -258,7 +259,7 @@ class AdminService implements AdminServiceInterface, AdminDashboardServiceInterf
      */
     public function getAds(Request $request, int $perPage = 20): array
     {
-        $adTable = Schema::hasTable('adverisement') ? 'adverisement' : 'Adverisement';
+        $adTable = Adverisement::tableName();
 
         $query = DB::table('ads')
             ->select('ads.*', "{$adTable}.page_name", "{$adTable}.position", 'ads.id as id', 'ads.status as status')

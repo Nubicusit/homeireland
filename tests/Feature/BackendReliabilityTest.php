@@ -62,6 +62,14 @@ class BackendReliabilityTest extends LocalDatabaseTestCase
         $this->delete('/enquiries/bulk-delete')->assertRedirect('/login');
     }
 
+    public function test_an_admin_can_set_the_initial_enquiry_setting(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get('/admin/Enquiry_setting')->assertOk();
+        $this->post('/admin/Enquiry_setting', ['status' => 1])->assertOk()->assertJsonPath('status', 1);
+        $this->assertDatabaseHas('enquiry_setting', ['id' => 1, 'status' => 1]);
+    }
+
     public function test_only_the_listing_owner_or_an_admin_can_delete_a_property(): void
     {
         $owner = User::factory()->create();

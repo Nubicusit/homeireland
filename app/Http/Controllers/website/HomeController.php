@@ -441,7 +441,7 @@ class HomeController extends Controller
             : collect();
 
         $Advertisement = Schema::hasTable('Adverisement')
-            ? DB::table('Adverisement')->where('status', 1)->simplePaginate(30)
+            ? DB::table(Adverisement::tableName())->where('status', 1)->simplePaginate(30)
             : collect();
 
         return view('website.Advertisement', compact('Advertisement', 'topads', 'middleads', 'bottomads', 'PropertySubscription'));
@@ -518,14 +518,6 @@ class HomeController extends Controller
         }
 
         return redirect()->back()->with('success', 'Submitted Successfully !');
-    }
-
-    public function testemail()
-    {
-        Mail::raw('This is the email content', function ($message) {
-            $message->to('info@homeireland.ie')->subject('Subject of the email');
-        });
-        return "Mail sent!";
     }
 
     /**
@@ -644,70 +636,23 @@ class HomeController extends Controller
         ]);
     }
 
-    public function reset_password(Request $request)
+    public function verify_code(Request $request)
     {
-        $mail_id = $request->input('email');
-        $user = User::where('email', $mail_id)->first();
+        $code = (string) $request->validate(['code' => ['required', 'digits_between:4,6']])['code'];
+        $user = $request->user();
+        $expectedCode = $user->verify_tocken;
 
-        if (!$user) {
-            return redirect()->back()->with('status', 'Invalid email. Please register.');
+        if (!is_string($expectedCode) || $expectedCode === '' || !hash_equals($expectedCode, $code)) {
+            return back()->withErrors(['code' => 'Enter the verification code sent to your email.']);
         }
 
-        try {
-            $resetLink = url('/changepassword');
-            Session::put('changeemail', $mail_id);
-            return redirect()->back()->with('status', 'Email reset link sent to your email.');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('status', 'An error occurred. Please try again later.');
-        }
-    }
+        $user->forceFill([
+            'verified' => 1,
+            'email_verified_at' => now(),
+            'verify_tocken' => null,
+        ])->save();
 
-    public function changepassword()
-    {
-        $email = Session::get('changeemail');
-        if ($email) {
-            return view('auth/passwords/changepassword');
-        }
-        return view('auth/passwords/errorpage');
-    }
-
-    public function change_password_store(Request $request)
-    {
-        if ($request->isMethod('get')) {
-            return redirect('/login')->with('error', 'Unauthorized access!');
-        }
-        $email = Session::get('changeemail');
-        if ($email) {
-            $password = $request->input('password');
-            $user = User::where('email', $email)->first();
-            if ($user) {
-                $user->password = bcrypt($password);
-                $user->save();
-                return redirect()->back()->with('status', 'Password Changed Successfully please login.');
-            }
-            return view('auth/passwords/errorpage');
-        }
-    }
-
-    public function change_password_store1()
-    {
-        return $this->change_password_store(request());
-    }
-
-    public function verify_code()
-    {
-        $code = $_POST['code'] ?? '';
-        $email = Session::get('changeemail');
-        $user = User::where('email', $email)->first();
-        if ($user) {
-            if ($code == $user->verify_tocken) {
-                $user->verified = 1;
-                $user->save();
-                return redirect()->back()->with('status', 'Verified Successfully.');
-            }
-            return redirect()->back()->with('status', 'Wrong Code.');
-        }
-        return redirect()->back()->with('status', 'No user exist.');
+        return redirect()->route('home');
     }
 
     public function test()

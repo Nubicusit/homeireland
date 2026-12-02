@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 use App\Models\PropertyEnquiry;
 use App\Models\Chat;
-use App\Models\Advertisement;
+use App\Models\Adverisement;
 use App\Models\PropertySubscription;
 use Illuminate\Http\Request;
 use Session;
@@ -32,6 +32,7 @@ use App\Models\Facility;
 use App\Models\Term;
 use Illuminate\Support\Facades\Crypt;
 use App\Contracts\AdminServiceInterface;
+use App\Support\LegacyTableName;
 
 class AdminController extends Controller
 {
@@ -260,7 +261,7 @@ class AdminController extends Controller
 
 
         ]);
-        $Advertisement = DB::table('Adverisement')->where('id', $id)->first();
+        $Advertisement = DB::table(Adverisement::tableName())->where('id', $id)->first();
         $price = $Advertisement->price;
         $duration = $Advertisement->duration;
         $position = $Advertisement->position;
@@ -347,7 +348,7 @@ class AdminController extends Controller
 
 
         ]);
-        $Advertisement = DB::table('Adverisement')->where('id', $id)->first();
+        $Advertisement = DB::table(Adverisement::tableName())->where('id', $id)->first();
         $price = $Advertisement->price;
         $duration = $Advertisement->duration;
         $position = $Advertisement->position;
@@ -747,19 +748,24 @@ class AdminController extends Controller
         PropertySubscription::query()->update(['payment_mode' => $id]);
         return redirect()->back()->with('success', 'Updated Successfully!');
     }
-    public function Enquiry_setting()
+    public function Enquiry_setting(Request $request)
     {
-        if (isset($_GET['status'])) {
-            DB::table('Enquiry_setting')->update(['status' => $_GET['status']]);
-            echo json_encode($_GET['status']);
+        $table = LegacyTableName::resolve(DB::connection(), 'enquiry_setting', 'Enquiry_setting');
 
+        if ($request->isMethod('post')) {
+            $data = $request->validate(['status' => ['required', 'boolean']]);
+            $status = (int) $data['status'];
+            DB::table($table)->updateOrInsert(['id' => 1], ['status' => $status]);
+
+            return response()->json(['status' => $status]);
         }
-        $title = "Enquiry Setting";
-        $enquiries = DB::table('Enquiry_setting')
-            ->where('id', 1)
-            ->first();
+
+        $title = 'Enquiry Setting';
+        $enquiries = DB::table($table)->find(1);
+
         return view('admin.Enquiry_setting', compact('enquiries', 'title'));
     }
+
     public function admin_update()
     {
         $title = "Admin profile";
@@ -817,7 +823,7 @@ class AdminController extends Controller
     {
         $pageName = $request->query('page_name');
         $status = $request->query('status');
-        $query = DB::table('Adverisement');
+        $query = DB::table(Adverisement::tableName());
         $pageNames = (clone $query)->whereNotNull('page_name')->distinct()->orderBy('page_name')->pluck('page_name');
 
         if (is_string($pageName) && $pageName !== '' && $pageName !== 'all') {
@@ -838,7 +844,7 @@ class AdminController extends Controller
     public function Advertisement_edit(Request $request, $id)
     {
         $title = "Set Advertisement";
-        $Advertisement = DB::table('Adverisement')->find($id);
+        $Advertisement = DB::table(Adverisement::tableName())->find($id);
         abort_if($Advertisement === null, 404);
 
         if (in_array($request->query('type'), ['standard', 'featured'], true)) {
@@ -859,7 +865,7 @@ class AdminController extends Controller
             $priceField => ['required', 'numeric', 'min:0', 'max:999999.99'],
         ]);
 
-        $query = DB::table('Adverisement')->where('id', $id);
+        $query = DB::table(Adverisement::tableName())->where('id', $id);
         abort_unless($query->exists(), 404);
         $query->update([
             'duration' => $data['duration'],
@@ -882,10 +888,10 @@ class AdminController extends Controller
             'price' => trim($_POST['price']),
             'status' => trim($_POST['status']),
         ];
-        if (isset($_POST['payment_status']) && \Illuminate\Support\Facades\Schema::hasColumn('Adverisement', 'payment_status')) {
+        if (isset($_POST['payment_status']) && \Illuminate\Support\Facades\Schema::hasColumn(Adverisement::tableName(), 'payment_status')) {
             $data['payment_status'] = trim($_POST['payment_status']);
         }
-        $save = DB::table('Adverisement')->where('id', $id)->update($data);
+        $save = DB::table(Adverisement::tableName())->where('id', $id)->update($data);
         return redirect('admin/Advertisement_edit/' . $id)->with('success', 'Updated Successfully!');
     }
     public function payments_history_admin(Request $request)

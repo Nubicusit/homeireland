@@ -32,11 +32,6 @@ Auth::routes(['logout' => false]);
 Route::get('/log', function(){
     return view('auth.login');
 });
-Route::get('/clear-route-cache', function () {
-    Artisan::call('route:clear');
-    Artisan::call('cache:clear');
-    return 'Route cache cleared!';
-});
 // ================Automobile sections========================
 Route::get('/view_automobile', [AutomobilesController::class, 'view_automobile'])->name('view_automobile');
 Route::get('/Automobiles', [AutomobilesController::class, 'index'])->name('Automobiles');
@@ -82,8 +77,7 @@ Route::get('/contact_us', [HomeController::class, 'contact_us']);
 Route::post('/add-review', [HomeController::class, 'add_review']);
 Route::get('/maps', [MapController::class, 'index']);
 Route::post('/contact-enquiry', [HomeController::class, 'contactEnquiry']);
-Route::get('/testemail', [HomeController::class, 'testemail']);
-Route::post('/verifyemail', [MainController::class, 'verifyemail'])->name('verifyemail');
+Route::post('/verifyemail', [HomeController::class, 'verify_code'])->middleware(['auth', 'throttle:6,1'])->name('verifyemail');
 Route::get('/get-city', [HomeController::class, 'get_city']);
 Route::post('/email-verification-try', [MainController::class, 'email_verification_try'])->name('email_verification_try');
 Route::get('/up-city', [HomeController::class, 'up_city']);
@@ -209,7 +203,7 @@ Route::put('/Advertisement_update/{id}', [AdminController::class, 'Advertisement
         Route::post('/admin_update_store', [AdminController::class, 'admin_update_store'])->middleware('admin');
         Route::get('/admin_password', [AdminController::class, 'admin_password'])->middleware('admin'); 
         Route::post('/admin_password_update', [AdminController::class, 'admin_password_update'])->middleware('admin');
-        Route::get('/Enquiry_setting', [AdminController::class, 'Enquiry_setting'])->middleware('admin'); 
+        Route::match(['get', 'post'], '/Enquiry_setting', [AdminController::class, 'Enquiry_setting']);
         Route::post('/change-property-enquiry-status', [AdminController::class, 'change_property_enquiry_status']);  
         Route::post('/change_general', [AdminController::class, 'change_general']);
         Route::post('/verify-user', [AdminController::class, 'verify_clients']);    
@@ -340,12 +334,9 @@ Route::get('/privacy', [HomeController::class, 'privacy']);
 Route::get('/equality', [HomeController::class, 'equality']);
 Route::get('/cookiepolicy', [HomeController::class, 'cookiepolicy']);
 Route::get('/termsofuse', [HomeController::class, 'termsofuse']);
-Route::get('/reset_password', [HomeController::class, 'reset_password']);
-Route::get('/changepassword', [HomeController::class,'changepassword']);
-Route::post('/change_password_store', [HomeController::class,'change_password_store']);
-Route::post('/change_password_store1', [HomeController::class,'change_password_store1']);
-// Route::post('/change_password_store', [HomeController::class, 'change_password_store'])->middleware('prevent.direct.access');
-Route::post('/verify_code', [HomeController::class,'verify_code']);
+Route::redirect('/reset_password', '/password/reset');
+Route::redirect('/changepassword', '/password/reset');
+Route::post('/verify_code', [HomeController::class, 'verify_code'])->middleware(['auth', 'throttle:6,1']);
 //delete verify-user
 Route::delete('/admin/delete-user', [AdminController::class, 'deleteUser'])->middleware(['auth', 'admin'])->name('admin.deleteUser');
 //Admin enquiry bulk deleteUser

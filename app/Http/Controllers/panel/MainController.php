@@ -27,21 +27,6 @@ use DB;
  
 class MainController extends Controller
 {
-    public function verifyemail(Request $request)
-{
-   $randomnumber = Session::get('randomNumber');
-     //$randomnumber = 123456;
-   
-    if ($randomnumber == $request->code) {
-        $dat = User::find(Auth::user()->id);
-        $dat->verified = 1;
-        $dat->save();           
-        return redirect('/home'); 
-    } else {
-        Session::put('invalidcode', 'Code Is Wrong');
-        return back();
-    }
-}
 public function myprofile()
 {
     $user_id=Auth::user()->id;
@@ -136,34 +121,24 @@ public function myprofile()
      }
     
     public function dashboard()
-{
-   
-    if (Auth::user()->verified != 1) {
-        // Your existing logic for sending verification code
-        $randomnumber = random_int(100000, 999999);
-        $messageContent = 'Email Verification Code To Enter HomeIreland is '.$randomnumber;
-        // Mail::raw($messageContent, function ($message) use ($randomnumber) {
-        //     $message->to(Auth::user()->email);
-        //     $message->subject('Verification Code');
-        // });
-        Session::put('randomNumber', $randomnumber);
-        return view('auth.verifyemail');
-    } else {
-        // Update email_verified_at timestamp
-        Auth::user()->forceFill([
-            'email_verified_at' => now(),
-        ])->save();
+    {
+        $user = Auth::user();
+        if (!$user->hasVerifiedEmail()) {
+            if ($user->verified != 1) {
+                return view('auth.verifyemail');
+            }
+            $user->markEmailAsVerified();
+        }
 
-        // Proceed with dashboard logic
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if ($user->isAdmin()) {
             return redirect('/admin');
         }
 
         $panelService = app(\App\Contracts\UserPanelServiceInterface::class);
-        $data = $panelService->getDashboardData((int) Auth::id());
+        $data = $panelService->getDashboardData((int) $user->id);
+
         return view('panel.dashboard', $data);
     }
-}
 
     public function addtestimonials(Request $request)
     {
