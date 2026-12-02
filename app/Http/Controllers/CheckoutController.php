@@ -12,7 +12,6 @@ use App\Models\PropertySubscription;
 class CheckoutController extends Controller{
 
     protected $revolutService;
-    private $secretKey = 'sk_ttlckF0I1TzotCC-QbWIesYUjqpvbimULIFL84RKPcRu46HXRtJH25aOmRUiNkCB';
     
     public function __construct(RevolutService $revolutService)
     {
@@ -200,36 +199,36 @@ public function propertysubscribe($propertyid)
    
 }
 
-public function success(){
-    echo"return url";exit;
-     return view('payments.success');
-}
-public function handleWebhook(Request $request)
+public function success()
     {
+        return redirect()->route('payment.success');
+    }
+
+    public function handleWebhook(Request $request)
+    {
+        $secret = config('services.revolut.legacy_webhook_secret');
         $signature = $request->header('X-Signature');
-        $payload = $request->getContent();
 
-        if ($this->verifySignature($payload, $signature, $this->secretKey)) {
-            $event = json_decode($payload, true);
+        if (!is_string($secret) || $secret === '') {
+            return response('Webhook is not configured', 503);
+        }
 
-            if (isset($event['type']) && $event['type'] === 'payment.completed') {
-                // Payment was successful, process the payment and update your database here
-                Log::info('Payment completed: ', $event);
-
-                // Redirect the user to the success page
-                return redirect()->route('payment.success');
-            } else {
-                return response('Event type not handled', 400);
-            }
-        } else {
+        if (!is_string($signature) || !$this->verifySignature($request->getContent(), $signature, $secret)) {
             return response('Invalid signature', 400);
         }
+
+        if ($request->json('type') !== 'payment.completed') {
+            return response('Event type not handled', 400);
+        }
+
+        return response()->noContent();
     }
+
     public function paymentSuccess()
     {
-        echo"success kkk";
-        // return view('payment.success');
+        return redirect()->route('payment.success');
     }
+
     private function verifySignature($data, $signature, $secretKey)
     {
         $computedSignature = hash_hmac('sha256', $data, $secretKey);

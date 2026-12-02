@@ -52,6 +52,9 @@ return [
 //     'base_url' => env('REVOLUT_BASE_URL', 'https://b2b.revolut.com'),
 //     'public_key' => env('REVOLUT_PUBLIC_KEY'),
 // ],
+'revolut' => [
+    'legacy_webhook_secret' => env('REVOLUT_LEGACY_WEBHOOK_SECRET'),
+],
 'paypal' => [
     'client_id' => env('PAYPAL_CLIENT_ID'),
     'secret' => env('PAYPAL_SECRET'),

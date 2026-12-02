@@ -48,7 +48,8 @@ class PropertysController extends Controller
     public function pay_now($property_id)
     {
 
-        $property = Property::find($property_id);
+        $property = Property::findOrFail($property_id);
+        $this->authorize('update', $property);
         Session::put('property_id', $property_id);
         Session::put('main_cat', $property->main_cat);
         $main_cat = $property->main_cat;
@@ -107,7 +108,7 @@ class PropertysController extends Controller
     }
     public function pay_ad($ad_id)
     {
-        $ads = Ads::find($ad_id);
+        $ads = Ads::where('user_id', Auth::id())->findOrFail($ad_id);
         Session::put('ad_id', $ad_id);
         //   echo"<pre>";print_r(count($ads));exit;
         return view('panel.property.ad_plan', compact('ads'));
@@ -571,9 +572,8 @@ class PropertysController extends Controller
 
 
         $property_id = Session::get('property_id');
-        $property = Property::find($property_id);
-
-        // dd($property->main_cat);
+        $property = Property::findOrFail($property_id);
+        $this->authorize('update', $property);
 
         if (Session::get('property_id') != "") {
             if (!empty($_GET['auction_location1'])) {
@@ -1305,12 +1305,14 @@ class PropertysController extends Controller
     }
     public function delete_ad($id)
     {
-        DB::table('ads')->where('id', $id)->delete();
+        Ads::where('user_id', Auth::id())->findOrFail($id)->delete();
         return redirect()->back()->with('success', 'Deleted Successfully');
     }
     public function delete_property($id)
     {
-        $status = DB::table('properties')->where('id', $id)->delete();
+        $property = Property::findOrFail($id);
+        $this->authorize('delete', $property);
+        $status = $property->delete();
         if ($status) {
             $AutomobileImage = PropertyImage::where('property_id', $id)->delete();
             if (auth::user()->role == "agent") {

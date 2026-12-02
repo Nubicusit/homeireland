@@ -27,7 +27,7 @@ use App\Http\Controllers\FacilityManagementController;
 
 Route::get('/', [HomeController::class, 'index']);
 
-Auth::routes();
+Auth::routes(['logout' => false]);
 
 Route::get('/log', function(){
     return view('auth.login');
@@ -43,9 +43,9 @@ Route::get('/Automobiles', [AutomobilesController::class, 'index'])->name('Autom
 Route::get('/Auto_Location', [AutomobilesController::class,'Location'])->name('Auto_Location');
 Route::get('/Auto_store', [AutomobilesController::class,'Auto_store'])->name('Auto_store');
 Route::post('/Auto_media_store', [AutomobilesController::class,'Auto_media_store'])->name('Auto_media_store');
-Route::get('/Auto_single', [AutomobilesController::class,'Auto_single'])->name('Auto_single');
+Route::get('/Auto_single/{id?}', [AutomobilesController::class,'Auto_single'])->whereNumber('id')->name('Auto_single');
 Route::get('/Auto_search', [AutomobilesController::class,'Auto_search'])->name('Auto_search');
-Route::get('/Auto_delete{id}', [AutomobilesController::class,'Auto_delete'])->name('Auto_delete');
+Route::get('/Auto_delete{id}', [AutomobilesController::class,'Auto_delete'])->middleware('auth')->name('Auto_delete');
 Route::get('/Auto_pay_now{id}', [AutomobilesController::class,'Auto_pay_now'])->name('Auto_pay_now');
 Route::get('/scheam_auto', [AutomobilesController::class,'scheam_auto'])->name('scheam_auto');
 Route::get('/add/automobile/needed', [AutomobilesController::class,'addAutomobileNeeded'])->name('AddAutomobileNeeded');
@@ -116,10 +116,10 @@ Route::get('/upgrade_featured', [PropertysController::class, 'upgrade_featured']
 Route::get('/location', [PropertysController::class, 'location'])->name('location');
 Route::get('/price', [PropertysController::class, 'price'])->name('price');
 Route::get('/detail', [PropertysController::class, 'property_details'])->name('detail');
-Route::get('/property_details_sale', [PropertysController::class, 'property_details_sale'])->name('property_details_sale');
+Route::get('/property_details_sale', [PropertysController::class, 'property_details'])->name('property_details_sale');
 Route::get('/Enquiries', [PropertysController::class, 'Enquiries'])->name('Enquiries');
 Route::get('/delete_Enquiries', [PropertysController::class, 'delete_Enquiries'])->name('delete_Enquiries');
-Route::get('/Facilities', [PropertysController::class, 'Facilities'])->name('Facilities');
+Route::get('/Facilities', [PropertysController::class, 'Facilities'])->name('panel.facilities');
 Route::get('/description', [PropertysController::class, 'description'])->name('description');
 Route::get('/media', [PropertysController::class, 'media'])->name('media');
 Route::get('/plan', [PropertysController::class, 'plan'])->name('plan');
@@ -176,7 +176,7 @@ Route::get('/get_api', function()
 
 
 
-    Route::prefix('admin')->group(function () {
+    Route::prefix('admin')->middleware('admin')->group(function () {
         Route::post('/edit_password_change', [AdminController::class, 'edit_password_change'])->middleware('admin');
         Route::post('/admin_register', [AdminController::class, 'admin_register'])->middleware('admin'); 
         Route::post('/edituser', [AdminController::class, 'edituser'])->middleware('admin'); 
@@ -282,7 +282,7 @@ Route::prefix('panel')->group(function () {
     dd('dsf');
 });
     
-    Route::get('/suscription',[MainController::class, 'suscription']);
+    Route::get('/suscription',[MainController::class, 'subscription']);
     Route::get('/dashboard', [MainController::class, 'dashboard']);
     Route::get('/edit-properties/{id}', [MainController::class, 'editproperties']);
     Route::get('/edit-slots/{id}', [MainController::class, 'editslots']);
@@ -295,20 +295,19 @@ Route::prefix('panel')->group(function () {
     Route::get('/automobile-delete/{id}', [MainController::class, 'automobile_delete']);
     Route::delete('/slot-delete/{id}', [MainController::class, 'slot_delete'])->name('delete.slot');
     Route::get('/property-sold-out{id}', [MainController::class, 'property_sold_out']);
-    Route::get('/testimonials', [AdminController::class, 'testimonials'])->name('testimonials');
+    Route::get('/testimonials', [AdminController::class, 'testimonials'])->middleware('admin')->name('testimonials');
     Route::get('/add-ads', [MainController::class, 'add_ads']);
     Route::delete('/delete-ad/{id}',[MainController::class,'deleteAd'])->name('delete.ad');
     Route::post('/addtheads', [MainController::class, 'addNewAds']); 
     Route::post('/editAds', [MainController::class, 'editAds']); 
     Route::post('/editAds/{id}',[MainController::class,'editAds']);
     Route::prefix('property')->group(function () {
-    Route::get('/list', [MainController::class, 'basic']);
+    Route::get('/list', [PropertysController::class, 'display_property']);
     Route::post('/save-amenities', [MainController::class, 'save_amenities']);
     Route::post('/save-residential', [MainController::class, 'save_residential']);
     });
      Route::prefix('automobile')->group(function () {
-     Route::get('/list', [MainController::class, 'basic']);
-     Route::post('/save-features', [MainController::class, 'save_features']);
+     Route::redirect('/list', '/panel/dashboard');
      Route::post('/save-residential', [MainController::class, 'save_residential']);
     });
     Route::get('/add-automobiles', [MainController::class, 'addautomobiles']);
@@ -319,7 +318,7 @@ Route::prefix('panel')->group(function () {
 });
     // your routes
 });
-    Route::post('deleteitem', [AdminController::class, 'deleteitem']);
+    Route::post('deleteitem', [AdminController::class, 'deleteitem'])->middleware(['auth', 'admin']);
 
 Route::prefix('website')->group(function () {
      Route::post('/save-property', [HomeController::class, 'save_properties']);
@@ -329,16 +328,14 @@ Route::get('/success', [CheckoutController::class, 'success'])->name('success');
 Route::get('/checkout/{ad}', [CheckoutController::class, 'checkout'])->name('checkout');
 Route::get('/propertysubscribe/{propertyid}', [CheckoutController::class, 'propertysubscribe'])->name('propertysubscribe');
 Route::post('/webhook', [CheckoutController::class, 'handleWebhook']);
-Route::get('/payment-success', [CheckoutController::class, 'paymentSuccess'])->name('payment.success');
+Route::get('/payment-success', [CheckoutController::class, 'paymentSuccess'])->name('checkout.payment.success');
 Route::post('/checkout',[CheckoutController::class,'payments'])->name('payments');
-Route::post('/confirm-payment',[Payment::class,'confirmPayment']);
+Route::post('/confirm-payment',[Payment::class,'confirmPayment'])->middleware('auth');
 Route::post('/payment-webhook',[Payment::class,'paymentWebhook']);
-Route::get('/success-payment', [Payment::class, 'paymentSuccess'])->name('payment.success');
-Route::get('/failed-payment', [Payment::class, 'paymentFailed'])->name('payment.Failed');
-Route::get('/cancel-payment', [Payment::class, 'paymentCalcel'])->name('payment.Cancel');
-Route::get('/revolut/{ad}',[CheckoutController::class,'paymentForm'])->name('revolutForm');
-Route::post('/revolut',[CheckoutController::class,'paymentCreation'])->name('revolutPayments');
-Route::get('/helpcenter', [HomeController::class, 'helpcenter']);
+Route::get('/success-payment', [Payment::class, 'paymentSuccess'])->middleware('auth')->name('payment.success');
+Route::get('/failed-payment', [Payment::class, 'paymentFailed'])->middleware('auth')->name('payment.Failed');
+Route::get('/cancel-payment', [Payment::class, 'paymentCalcel'])->middleware('auth')->name('payment.Cancel');
+Route::redirect('/helpcenter', '/services');
 Route::get('/privacy', [HomeController::class, 'privacy']);
 Route::get('/equality', [HomeController::class, 'equality']);
 Route::get('/cookiepolicy', [HomeController::class, 'cookiepolicy']);
@@ -350,16 +347,16 @@ Route::post('/change_password_store1', [HomeController::class,'change_password_s
 // Route::post('/change_password_store', [HomeController::class, 'change_password_store'])->middleware('prevent.direct.access');
 Route::post('/verify_code', [HomeController::class,'verify_code']);
 //delete verify-user
-Route::delete('/admin/delete-user', [AdminController::class, 'deleteUser'])->name('admin.deleteUser');
+Route::delete('/admin/delete-user', [AdminController::class, 'deleteUser'])->middleware(['auth', 'admin'])->name('admin.deleteUser');
 //Admin enquiry bulk deleteUser
-Route::delete('/enquiries/bulk-delete', [AdminController::class, 'bulkDelete'])->name('enquiries.bulkDelete');
+Route::delete('/enquiries/bulk-delete', [AdminController::class, 'bulkDelete'])->middleware(['auth', 'admin'])->name('enquiries.bulkDelete');
 //facility management
-        Route::get('admin/facility-management', [FacilityManagementController::class, 'index']);
-        Route::get('admin/facility-management/create', [FacilityManagementController::class, 'create']);
-        Route::post('admin/facility-management/store', [FacilityManagementController::class, 'store']);
-        Route::get('admin/facility-management/edit/{id}', [FacilityManagementController::class, 'edit']);
-        Route::post('admin/facility-management/update/{id}', [FacilityManagementController::class, 'update']);
-        Route::get('admin/facility-management/delete/{id}', [FacilityManagementController::class, 'destroy']);
+        Route::get('admin/facility-management', [FacilityManagementController::class, 'index'])->middleware(['auth', 'admin']);
+        Route::get('admin/facility-management/create', [FacilityManagementController::class, 'create'])->middleware(['auth', 'admin']);
+        Route::post('admin/facility-management/store', [FacilityManagementController::class, 'store'])->middleware(['auth', 'admin']);
+        Route::get('admin/facility-management/edit/{id}', [FacilityManagementController::class, 'edit'])->middleware(['auth', 'admin']);
+        Route::post('admin/facility-management/update/{id}', [FacilityManagementController::class, 'update'])->middleware(['auth', 'admin']);
+        Route::get('admin/facility-management/delete/{id}', [FacilityManagementController::class, 'destroy'])->middleware(['auth', 'admin']);
         
 
 

@@ -17,6 +17,7 @@ use DB;
 use PDF;
 use App\Models\Automobiles;
 use App\Models\Property;
+use GuzzleHttp\Exception\GuzzleException;
 class Payment extends Controller{
     protected $revolutService;
     public function __construct(RevolutService $revolutService)
@@ -219,21 +220,42 @@ class Payment extends Controller{
     if (Session::has('oid')) {
         if ($status == 1) {
             $order_id = Session::get('oid');
-            $order = Order::find($order_id);
+            $order = Order::where('customer_id', Auth::id())->findOrFail($order_id);
+            if ((int) $order->payment_status === 1 && $order->invoice) {
+                $pdfName = $order->invoice;
+                return view('payments.status', compact('status', 'pdfName'));
+            }
+
+            try {
+                $remoteOrder = $this->revolutService->getOrderData($order->order_id);
+            } catch (GuzzleException) {
+                return redirect()->route('payment.Failed');
+            }
+
+            if (!is_array($remoteOrder)
+                || !in_array(strtoupper((string) ($remoteOrder['state'] ?? '')), ['COMPLETED', 'ORDER_COMPLETED'], true)
+                || ($remoteOrder['currency'] ?? null) !== $order->currency
+                || !isset($remoteOrder['amount'])
+                || !is_int($remoteOrder['amount'])
+                || $remoteOrder['amount'] !== (int) round($order->amount * 100)
+            ) {
+                return redirect()->route('payment.Failed');
+            }
+
+            $customer = Customer::where('order_id', $order_id)->firstOrFail();
             $order->state = "ORDER_COMPLETED";
             $order->payment_status = 1;
             $save = $order->save();
 
             if ($save) {
-                $customer = Customer::where('order_id', $order_id)->first();
                 $customer->payment_status = 1;
                 $save = $customer->save();
 
                 if ($save) {
                     // Get the latest VAT rate
                     $vatRate = Vat::where('status', 1)->orderBy('created_at', 'desc')->first();
-                    $vatValue = $vatRate->vat;
-                    $vatAmount = $order->amount * ($vatRate->rate / 100);
+                    $vatValue = $vatRate?->vat ?? 0;
+                    $vatAmount = $order->amount * ($vatValue / 100);
 
                     $property = 0;
                     $ads = 0;
@@ -341,7 +363,7 @@ class Payment extends Controller{
         return redirect()->route('home');
     }
 
-    return view('payments.status', compact('status'));
+    return redirect()->route('payment.Failed');
 }
 
      public function paymentFailed(){

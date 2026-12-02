@@ -6,21 +6,13 @@ namespace Tests\Feature;
 
 use App\Models\Term;
 use App\Models\User;
-use Tests\TestCase;
+use Tests\LocalDatabaseTestCase;
 
-class AdminPolicyManagementTest extends TestCase
+class AdminPolicyManagementTest extends LocalDatabaseTestCase
 {
-    protected function getAdminUser(): ?User
-    {
-        return User::where('email', 'admin@gmail.com')->first();
-    }
-
     public function test_admin_can_view_cookie_policy_page(): void
     {
-        $admin = $this->getAdminUser();
-        if (! $admin) {
-            $this->markTestSkipped('Admin user not in database.');
-        }
+        $admin = User::factory()->create(['is_admin' => true]);
 
         $response = $this->withSession(['last_activity' => now()])
             ->actingAs($admin)
@@ -37,34 +29,27 @@ class AdminPolicyManagementTest extends TestCase
 
     public function test_admin_can_update_policies(): void
     {
-        $admin = $this->getAdminUser();
-        if (! $admin) {
-            $this->markTestSkipped('Admin user not in database.');
-        }
+        $admin = User::factory()->create(['is_admin' => true]);
 
-        $term = Term::first();
-        $originalCookie = $term ? $term->cookie : '';
-        $originalPrivacy = $term ? $term->privacy : '';
-        $originalEquality = $term ? $term->equality : '';
-        $originalTerms = $term ? $term->terms : '';
+        $term = new Term();
+        $term->cookie = 'Original cookie policy';
+        $term->privacy = 'Privacy policy';
+        $term->equality = 'Equality policy';
+        $term->terms = 'Terms of use';
+        $term->save();
 
         $response = $this->withSession(['last_activity' => now()])
             ->actingAs($admin)
             ->put('/admin/cookie', [
                 'cookie' => '<p>Updated Cookie Policy Test</p>',
-                'privacy' => $originalPrivacy,
-                'equality' => $originalEquality,
-                'terms' => $originalTerms,
+                'privacy' => $term->privacy,
+                'equality' => $term->equality,
+                'terms' => $term->terms,
             ]);
 
         $response->assertSessionHas('success');
 
-        if ($term) {
-            $term->refresh();
-            $this->assertStringContainsString('Updated Cookie Policy Test', (string) $term->cookie);
-            // Restore pristine original data
-            $term->update(['cookie' => $originalCookie]);
-        }
+        $this->assertStringContainsString('Updated Cookie Policy Test', (string) $term->fresh()->cookie);
     }
 
     public function test_public_services_page_accessible(): void

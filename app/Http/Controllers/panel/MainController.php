@@ -192,14 +192,16 @@ public function myprofile()
     
     public function editproperties($id)
     {
-     $data=Property::where('id',$id)->first();
+     $data = Property::findOrFail($id);
+     $this->authorize('update', $data);
     //  $propertyImages = PropertyImage::where('property_id',$id)->get();
      $amenities=AmenitiesOnProperties::where('property_id',$id)->get();
      return view('panel.property',compact('data','amenities'));
     } 
         public function editslots($id)
     {
-     $data=ParkingSlot::where('id',$id)->first();
+     $data = ParkingSlot::findOrFail($id);
+     abort_unless((int) $data->user_id === (int) Auth::id() || Auth::user()->isAdmin(), 403);
      return view('panel.slots.slots',compact('data'));
     } 
     
@@ -239,11 +241,14 @@ public function myprofile()
          });     
         }else{
              $id=$request['property_id'];
-             $property = Property::find($id);
+             $property = Property::findOrFail($id);
+             $this->authorize('update', $property);
              
         }
       
-        $property->user_id=Auth::id();
+        if (!$property->exists) {
+            $property->user_id = Auth::id();
+        }
         $property->property_type=$request['property_type'];
         $property->post_in_language=$request['post_in_language'];
         $property->building_name=$request['building_name'];
@@ -368,10 +373,13 @@ public function myprofile()
         else
         {
          $id=$request['slot_id'];
-         $slot = ParkingSlot::find($id);
+         $slot = ParkingSlot::findOrFail($id);
+         abort_unless((int) $slot->user_id === (int) Auth::id() || Auth::user()->isAdmin(), 403);
         }
     
-        $slot->user_id=Auth::id();
+        if (!$slot->exists) {
+            $slot->user_id = Auth::id();
+        }
         $slot->slot_type=$request['propertyType'];
         
         $slot->post_in_language=$request['post_in_language'];
@@ -423,31 +431,43 @@ $slot->save();
      }
      public function property_delete($id)
      {
-        Property::where('id',$id)->delete();
-        SavedProperty::where('property_id',$id)->delete();
+        $property = Property::findOrFail($id);
+        $this->authorize('delete', $property);
+        DB::transaction(function () use ($property) {
+            $property->delete();
+            SavedProperty::where('property_id', $property->id)->delete();
+            PropertyImage::where('property_id', $property->id)->delete();
+        });
         Session::put('delete','Property Deleted');
-        PropertyImage::where('property_id',$id)->delete();
         return back();
      }
 
      public function automobile_delete($id)
      {
-        Automobiles::where('id',$id)->delete();
-        SavedProperty::where('automobile_id',$id)->delete();
+        $automobile = Automobiles::findOrFail($id);
+        $this->authorize('delete', $automobile);
+        DB::transaction(function () use ($automobile) {
+            $automobile->delete();
+            if (\Illuminate\Support\Facades\Schema::hasColumn('saved_properties', 'automobile_id')) {
+                SavedProperty::where('automobile_id', $automobile->id)->delete();
+            }
+        });
         Session::put('delete','Item Deleted');
         return back();        
      }
           public function slot_delete($id)
      {
-        ParkingSlot::where('id',$id)->delete();
-        SavedProperty::where('property_id',$id)->delete();
+        $slot = ParkingSlot::findOrFail($id);
+        abort_unless((int) $slot->user_id === (int) Auth::id() || Auth::user()->isAdmin(), 403);
+        $slot->delete();
         Session::put('delete','Property Deleted');
         return back();
      }
      
      public function property_sold_out($id)
      {
-        $check=Property::where('id',$id)->first();
+        $check = Property::findOrFail($id);
+        $this->authorize('update', $check);
          $getname=$check->status;
          if($getname == '1' || $getname == '0')
          {
@@ -671,7 +691,8 @@ $slot->save();
      }
           public function editautomobiles($id)
      {
-        $data=Automobiles::where('id',$id)->first();
+        $data = Automobiles::findOrFail($id);
+        $this->authorize('update', $data);
          return view('panel.automobile.index',compact('data'));
      }
      
@@ -685,11 +706,14 @@ $slot->save();
         else
          {
             $id=$request['property_id'];
-            $auto = Automobiles::find($id);
+            $auto = Automobiles::findOrFail($id);
+            $this->authorize('update', $auto);
             $oldData = $auto->exists ? $auto->toArray() : [];
          }
          
-       $auto->user_id=Auth::id();
+       if (!$auto->exists) {
+           $auto->user_id = Auth::id();
+       }
        $auto->name=$request['name'];
        $auto->type=$request['auto_type'];
        $auto->category=$request['category'];
@@ -772,7 +796,7 @@ $slot->save();
 
     public function add_ads()
     {
-        return view('panel.ad.ads');
+        return redirect()->route('add_ad');
     }
 public function addNewAds(Request $request)
 {      
@@ -975,7 +999,7 @@ public function addNewAds(Request $request)
         
     }
     public function deleteAd( $ad){
-        $ad = Ads::find($ad);
+        $ad = Ads::where('user_id', Auth::id())->findOrFail($ad);
         $ad->delete();
         return redirect()->back()->with('success','Add Deleted Successfully...');
     }
