@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        if (! Schema::hasTable('testimonials')) {
+            Schema::create('testimonials', function (Blueprint $table) {
+                $table->id();
+                $table->string('user_id')->nullable();
+                $table->text('description')->nullable();
+                $table->string('property_id')->nullable();
+                $table->string('automobile_id')->nullable();
+                $table->string('status')->nullable()->default('on');
+                $table->string('page')->nullable();
+                $table->string('display_section')->nullable();
+                $table->string('url')->nullable();
+                $table->timestamps();
+            });
+        }
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('testimonials');
+    }
+};
