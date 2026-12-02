@@ -208,7 +208,7 @@ a {
         <i class="fa fa-pencil-square-o" aria-hidden="true"></i>&nbsp;Edit Now</button></a>
     </td>
   <td align="center"  class="mt-4">
-<a href="{{url('delete_ad'.$p->id)}}" onclick="return confirm('Are you sure you want to delete this item?');"><i class="fa fa-trash-o" aria-hidden="true"
+<a href="{{route('delete_property', ['id' => $p->id])}}" onclick="return confirm('Are you sure you want to delete this item?');"><i class="fa fa-trash-o" aria-hidden="true"
 style="color:red;font-size:15px;font-weight:800"></i></a>
    </td>
       

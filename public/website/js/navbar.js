@@ -1,90 +1,66 @@
-(function(){
+(() => {
+    'use strict';
 
-	'use strict'
+    const menu = document.querySelector('.site-mobile-menu');
+    const body = menu?.querySelector('.site-mobile-menu-body');
+    if (!body) return;
 
+    document.querySelectorAll('.js-clone-nav').forEach(nav => {
+        const clone = nav.cloneNode(true);
+        clone.className = 'site-nav-wrap';
+        body.append(clone);
+    });
 
-	var siteMenuClone = function() {
-		var jsCloneNavs = document.querySelectorAll('.js-clone-nav');
-		var siteMobileMenuBody = document.querySelector('.site-mobile-menu-body');
-		
+    body.querySelectorAll('.has-children').forEach((item, index) => {
+        const submenu = item.querySelector(':scope > .dropdown');
+        if (!submenu) return;
 
+        submenu.className = 'collapse';
+        submenu.id = 'mobile-navigation-submenu-' + index;
 
-		jsCloneNavs.forEach(nav => {
-			var navCloned = nav.cloneNode(true);
-			navCloned.setAttribute('class', 'site-nav-wrap');
-			siteMobileMenuBody.appendChild(navCloned);
-		});
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'arrow-collapse collapsed border-0';
+        toggle.dataset.bsToggle = 'collapse';
+        toggle.dataset.bsTarget = '#' + submenu.id;
+        toggle.setAttribute('aria-controls', submenu.id);
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Toggle ' + item.querySelector(':scope > a')?.textContent.trim());
+        item.prepend(toggle);
+    });
 
-		setTimeout(function(){
+    const toggles = [...document.querySelectorAll('.js-menu-toggle')];
+    let opener;
 
-			var hasChildrens = document.querySelector('.site-mobile-menu').querySelectorAll(' .has-children');
+    function setOpen(open) {
+        document.body.classList.toggle('offcanvas-menu', open);
+        toggles.forEach(toggle => {
+            toggle.classList.toggle('active', open);
+            toggle.setAttribute('aria-expanded', String(open));
+        });
+    }
 
-			var counter = 0;
-			hasChildrens.forEach( hasChild => {
-				
-				var refEl = hasChild.querySelector('a');
+    toggles.forEach(toggle => {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.addEventListener('click', event => {
+            event.preventDefault();
+            const open = !document.body.classList.contains('offcanvas-menu');
+            if (open) opener = toggle;
+            setOpen(open);
+            if (!open && menu.contains(toggle)) opener?.focus();
+        });
+    });
 
-				var newElSpan = document.createElement('span');
-				newElSpan.setAttribute('class', 'arrow-collapse collapsed');
+    document.addEventListener('click', event => {
+        if (!menu.contains(event.target) && !toggles.some(toggle => toggle.contains(event.target))) {
+            setOpen(false);
+        }
+    });
 
-				// prepend equivalent to jquery
-				hasChild.insertBefore(newElSpan, refEl);
-
-				var arrowCollapse = hasChild.querySelector('.arrow-collapse');
-				arrowCollapse.setAttribute('data-bs-toggle', 'collapse');
-				arrowCollapse.setAttribute('data-bs-target', '#collapseItem' + counter);
-
-				var dropdown = hasChild.querySelector('.dropdown');
-				dropdown.setAttribute('class', 'collapse');
-				dropdown.setAttribute('id', 'collapseItem' + counter);
-
-				counter++;
-			});
-
-		}, 1000);
-
-
-		// Click js-menu-toggle
-
-		var menuToggle = document.querySelectorAll(".js-menu-toggle");
-		var mTog;
-		menuToggle.forEach(mtoggle => {
-			mTog = mtoggle;
-			mtoggle.addEventListener("click", (e) => {
-				if ( document.body.classList.contains('offcanvas-menu') ) {
-					document.body.classList.remove('offcanvas-menu');
-					mtoggle.classList.remove('active');
-					mTog.classList.remove('active');
-				} else {
-					document.body.classList.add('offcanvas-menu');
-					mtoggle.classList.add('active');
-					mTog.classList.add('active');
-				}
-			});
-		})
-
-
-
-		var specifiedElement = document.querySelector(".site-mobile-menu");
-		var mt, mtoggleTemp;
-		document.addEventListener('click', function(event) {
-			var isClickInside = specifiedElement.contains(event.target);
-			menuToggle.forEach(mtoggle => {
-				mtoggleTemp = mtoggle
-				mt = mtoggle.contains(event.target);
-			})
-
-			if (!isClickInside && !mt) {
-				if ( document.body.classList.contains('offcanvas-menu') ) {
-					document.body.classList.remove('offcanvas-menu');
-					mtoggleTemp.classList.remove('active');
-				}
-			}
-
-		});
-
-	}; 
-	siteMenuClone();
-
-
-})()
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.body.classList.contains('offcanvas-menu')) {
+            setOpen(false);
+            opener?.focus();
+        }
+    });
+})();

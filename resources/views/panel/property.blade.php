@@ -78,8 +78,6 @@
       background-color: #3498db; /* Change the background color to blue */
     }
 </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
 
        <!--<section class="green-strip-wrapper">-->
        <!--     <div class="container">-->
@@ -1605,7 +1603,7 @@ light brbottom-30 icon-link icon-link-hover" style="margin-left: right">
         <div class="panel-heading">
           <h3 class="panel-title">Uploaded Image</h3>
          <div id="demo_img">
-            <img width="100"  src="{{ asset('uploads/ads/1712352416.jpg') }}" alt="">
+            <img width="100"  src="{{ asset('website/images/no-image.jpg') }}" alt="">
           
         </div>
         
@@ -2085,7 +2083,7 @@ function ImgUpload() {
 }
 
      </script> 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js" integrity="sha512-U2WE1ktpMTuRBPoCFDzomoIorbOyUv0sP8B+INA3EzNAhehbzED1rOJg6bCqPf/Tuposxb5ja/MAUnC8THSbLQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ asset('website/vendor/dropzone/dropzone.min.js') }}"></script>
      <script type="text/javascript">
 
   Dropzone.options.dropzoneForm = {
@@ -2099,7 +2097,7 @@ function ImgUpload() {
       var submitButton = document.querySelector("#submit-all");
       myDropzone = this;
 
-      submitButton.addEventListener('click', function(){
+      submitButton?.addEventListener('click', function(){
         myDropzone.processQueue();
       });
 
@@ -2156,7 +2154,7 @@ if(data==0){
         const fileInput = document.getElementById("fileInput");
         const imagePreview = document.getElementById("imagePreview");
 
-        fileInput.addEventListener("change", function() {
+        fileInput?.addEventListener("change", function() {
             const file = this.files[0];
 
             if (file) {
@@ -2177,7 +2175,7 @@ if(data==0){
         const fileInputbanner = document.getElementById("fileInputbanner");
         const imagePreviewbanner = document.getElementById("imagePreviewbanner");
 
-        fileInputbanner.addEventListener("change", function() {
+        fileInputbanner?.addEventListener("change", function() {
             const file = this.files[0];
 
             if (file) {
@@ -2201,25 +2199,11 @@ if(data==0){
 
 </script>
 <script>
-    var input = document.querySelector("#whatsappNo");
-    var input1 = document.querySelector("#phone");
-    var input2 = document.querySelector("#phone2");
-    window.intlTelInput(input, {
-        initialCountry: "auto",
-        separateDialCode: true,
-        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
-    });
-// 
- window.intlTelInput(input1, {
-        initialCountry: "auto",
-        separateDialCode: true,
-        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
-    });
-    // 
-     window.intlTelInput(input2, {
-        initialCountry: "auto",
-        separateDialCode: true,
-        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
+    document.querySelectorAll('#whatsappNo, #phone, #phone2').forEach(input => {
+        window.intlTelInput(input, {
+            initialCountry: 'ie',
+            utilsScript: @json(asset('website/vendor/intl-tel-input/js/utils.js')),
+        });
     });
 </script>
 

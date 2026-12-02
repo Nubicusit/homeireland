@@ -12,26 +12,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}" />
    
     
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <!--<link rel="shortcut icon" href="https://assets.helloaddress.com/ui/build/images/favicon.ico" />-->
-    <link rel="shortcut icon" href="https://homeireland.ie//public/website/images/NEW-LOGO-svg-01.png" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="manifest" href="/manifest.json">
-    
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://assets.helloaddress.com">
-
-    <link href="{{asset('panel/main.css')}}" rel="stylesheet" type="text/css" />
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
-
-    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700|Roboto:100,300,400,500,700|Poppins:300,700,500,400,600" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-   
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/basic.css" 
-    integrity="sha512-+Vla3mZvC+lQdBu1SKhXLCbzoNCl0hQ8GtCK8+4gOJS/PN9TTn0AO6SxlpX8p+5Zoumf1vXFyMlhpQtVD5+eSw==" 
-    crossorigin="anonymous" referrerpolicy="no-referrer" />   
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.css" integrity="sha512-7uSoC3grlnRktCWoO4LjHMjotq8gf9XDFQerPuaph+cqR7JC9XKGdvN+UwZMC14aAaBDItdRj3DcSDs4kMWUgg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="shortcut icon" href="{{ asset('website/images/NEW-LOGO-svg-01.png') }}">
+    <link rel="stylesheet" href="{{ asset('website/css/bootstrap.css') }}">
+    <link rel="stylesheet" href="{{ asset('panel/main.css') }}">
+    <link rel="stylesheet" href="{{ asset('website/vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('website/vendor/dropzone/dropzone.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('website/vendor/intl-tel-input/css/intlTelInput.min.css') }}">
+    <script src="{{ asset('website/vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('website/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('website/vendor/intl-tel-input/js/intlTelInput.min.js') }}"></script>
 
     <style type="text/css">
     .mob-header{
@@ -934,12 +923,12 @@ setTimeout(function() {
         // JavaScript to hide the preloader when the page is fully loaded
 window.addEventListener('load', function() {
     const preloader = document.querySelector('.preloader');
-    preloader.style.display = 'none';
+    if (preloader) preloader.hidden = true;
 });
 
     </script>
     <script>
-    document.getElementById("toggle-button").addEventListener("click", function() {
+    document.getElementById("toggle-button")?.addEventListener("click", function() {
     var navbar = document.querySelector(".navbar");
     var navbarLinks = document.getElementById("navbar-links");
     
@@ -951,7 +940,7 @@ window.addEventListener('load', function() {
     }
 });
 
-document.getElementById("close-button").addEventListener("click", function() {
+document.getElementById("close-button")?.addEventListener("click", function() {
     var navbar = document.querySelector(".navbar");
     var navbarLinks = document.getElementById("navbar-links");
     

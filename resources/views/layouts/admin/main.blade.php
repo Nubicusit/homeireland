@@ -17,8 +17,8 @@
     <meta name="description" content="This is an example dashboard created using build-in elements and components.">
     <meta name="msapplication-tap-highlight" content="no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+ <script src="{{ asset('website/vendor/jquery/jquery.min.js') }}"></script>
+<link rel="stylesheet" href="{{ asset('website/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
 
 
 
@@ -169,7 +169,7 @@ input:checked + .slider:before {
                                         
                                         <a data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="p-0 btn">
                                             <span>Logout<i class="fa fa-sign-out" style="color: #6d7379;"></i></span>
-                                            <img width="42" class="rounded-circle" src="assets/images/avatars/1.jpg" alt="">
+                                            <img width="42" class="rounded-circle" src="{{ asset('dashboard/assets/images/avatars/1.jpg') }}" alt="">
                                             <i class="fa-solid fa-gear opacity-8" style="color: #6d7379;"></i>
                                             <i class="fa fa-angle-down  opacity-8" style="color: #6d7379;"></i>
                                         </a>

@@ -45,10 +45,15 @@ class AutomobileService implements AutomobileServiceInterface
             ->with(['User', 'Automobile_images'])
             ->where('status', 1);
 
+        $columns = Schema::getColumnListing('automobiles');
         if ($request->filled('vehicle')) {
             $typeRow = DB::table('type_automobiles')->where('id', $request->input('vehicle'))->first();
             if ($typeRow) {
-                $query->where('aname', $typeRow->auto_name);
+                if (in_array('aname', $columns, true)) {
+                    $query->where('aname', $typeRow->auto_name);
+                } else {
+                    $query->where('main_cat', $typeRow->id);
+                }
             }
         }
 
@@ -59,20 +64,30 @@ class AutomobileService implements AutomobileServiceInterface
         if ($request->filled('brand')) {
             $brandRow = DB::table('brand')->where('id', $request->input('brand'))->first();
             if ($brandRow) {
-                $query->where('brand', $brandRow->brand_name);
+                $query->where('brand', in_array('aname', $columns, true) ? $brandRow->brand_name : $brandRow->id);
             }
         }
 
         if ($request->filled('modal')) {
             $modelRow = DB::table('brand_model')->where('id', $request->input('modal'))->first();
             if ($modelRow) {
-                $query->where('model', $modelRow->model_name);
+                if (in_array('modal', $columns, true)) {
+                    $query->where('modal', $modelRow->id);
+                } else {
+                    $query->where(in_array('model', $columns, true) ? 'model' : 'version', $modelRow->model_name);
+                }
             }
+        }
+
+        if ($request->integer('year') > 0) {
+            $query->where('year', (string) $request->integer('year'));
         }
 
         if ($request->filled('search_type')) {
             $type = (int) $request->input('search_type');
-            if (in_array($type, [1, 2, 3, 4, 5], true)) {
+            if ($type === 3) {
+                $query->whereIn('subcription_type', [3, 4, 5]);
+            } elseif (in_array($type, [1, 2, 4, 5], true)) {
                 $query->where('subcription_type', $type);
             }
         }
@@ -84,6 +99,7 @@ class AutomobileService implements AutomobileServiceInterface
     {
         $automobile = Automobiles::query()
             ->with(['User', 'Automobile_images'])
+            ->where('status', 1)
             ->find($id);
 
         if ($automobile) {

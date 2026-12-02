@@ -508,7 +508,7 @@ $sclass="text-success";
     </script>
  <script>
      $(function () {
-  $('[data-toggle="popover"]').popover()
+
 })
 
      $(document).on('click','.edits',function(){

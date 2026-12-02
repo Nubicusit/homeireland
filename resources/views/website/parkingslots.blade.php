@@ -92,7 +92,7 @@
                 <div class="property-item">
                     <div class="text-center">
                   <a href="{{url('slot'.$property->id)}}" class="img">
-                    <img src="{{asset('uploads/slots/'.$property->image)}}" alt="Image" class="img-fluid" />
+                    <img src="{{asset($property->image ? 'uploads/slots/' . $property->image : ($property->main_image ? 'uploads/properties/' . $property->main_image : 'website/images/no-image.jpg'))}}" alt="Image" class="img-fluid" />
                   </a>
                   </div>
 
@@ -173,7 +173,7 @@
                 <div class="property-item">
                     <div class="text-center">
                   <a href="{{url('slot'.$property->id)}}" class="img">
-                    <img src="{{asset('uploads/slots/'.$property->image)}}" alt="Image" class="img-fluid" />
+                    <img src="{{asset($property->image ? 'uploads/slots/' . $property->image : ($property->main_image ? 'uploads/properties/' . $property->main_image : 'website/images/no-image.jpg'))}}" alt="Image" class="img-fluid" />
                   </a>
                   </div>
                   <div class="property-content">
@@ -208,9 +208,7 @@
         <div class="row align-items-center py-5">
           <div class="col-lg-3"></div>
           <div class="col-lg-6 text-center">
-            <div class="custom-pagination">
-
-            </div>
+            <div class="custom-pagination">{{ $parkingslots->links() }}</div>
           </div>
         </div>
       </div>

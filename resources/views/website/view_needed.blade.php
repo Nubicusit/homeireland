@@ -141,7 +141,6 @@
                           </span></p>
        </breadscrup>
      <form action="{{url('view_needed')}}"style="border:7px solid red" id="myForm">
-         <input type="hidden" value="{{ request('main_cat', $main_cat ?? 9) }}" name="main_cat">
          <br>
          <center>
              <h4>CUSTOMIZED SEARCH </h4><BR>
@@ -154,7 +153,6 @@
         
         
         
-    <form>
     <div class="container">
         <!-- First Row: Input Fields -->
         <div class="row form-row">

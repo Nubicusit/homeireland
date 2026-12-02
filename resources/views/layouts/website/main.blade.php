@@ -4,8 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Nubicus" />
-    <link rel="shortcut icon" href="https://homeireland.ie//public/website/images/NEW-LOGO-svg-01.png" />
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" />
+    <link rel="shortcut icon" href="{{ asset('website/images/NEW-LOGO-svg-01.png') }}" />
      <link rel="stylesheet" href="{{asset('website/css/tiny-slider.css')}}" />
     <link rel="stylesheet" href="{{asset('website/css/aos.css')}}" />
     <link rel="stylesheet" href="{{asset('website/css/style.css')}}" />
@@ -14,6 +13,9 @@
     <meta name="description" content="Map-based search. 100% verified listings. Real property pictures." />
     <meta name="keywords" content="bootstrap, bootstrap5" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <link rel="stylesheet" href="{{ asset('website/vendor/fontawesome/css/all.min.css') }}" />
+    <script src="{{ asset('website/vendor/jquery/jquery.min.js') }}"></script>
+    <script src="{{ asset('website/js/bootstrap.bundle.min.js') }}"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
@@ -47,11 +49,7 @@
 
     <link rel="stylesheet" href="{{asset('website/fonts/icomoon/style.css')}}" />
     <link rel="stylesheet" href="{{asset('website/fonts/flaticon/font/flaticon.css')}}" />
-    <script src="https://kit.fontawesome.com/29d1847fa7.js" crossorigin="anonymous"></script>
-    <script async defer crossorigin="anonymous" 
-    src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v13.0" 
-    nonce="abc123">
-</script>
+
 
     
   <!---------SID-----  -->
@@ -559,10 +557,6 @@ a {
    
 </style>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $.ajaxSetup({
             headers: {
@@ -1057,46 +1051,12 @@ a {
         <span class="visually-hidden">Loading...</span>
       </div>
     </div>
-    <script src="https://kit.fontawesome.com/7ae76ea903.js" crossorigin="anonymous"></script>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
    
 <script type="text/javascript">
       $('.view_contact').click(function()
       {
         $('.hidecontactdet').show();
-      });
-      $("body").on("click", '.test_li_click', function() 
-
-      {
-          $(this).css("background", "#dc3545");
-          $(this).css("font-color", "black");
-     
-                    $.ajaxSetup({
-    headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    }
-    });      
-        var thistext=$(this).closest('.dropdown').find('.close_li_val').val();
-        var match=$(this).text();
-        var thisval =  match.split(' ')[0];
-        $('#prop_sub_cats').val(thisval);
-        $('#prop_sub_cats_org_name').val(match);
-        
-
-                      $.ajax({
-                url: '/set-cat-session',
-                method: 'POST',
-                data:{thistext:thistext}, 
-                success: function(data) {
-                },
-                error: function(xhr, status, error) {
-                    console.error(xhr.responseText);
-                }
-            }); 
-        setTimeout(function () {
-                    $('#filter-properti').submit();
-                 }, 500);
       });
             $('.buttonDiv').click(function()
       {
@@ -1123,15 +1083,11 @@ a {
 
 
 
-    <script src="{{asset('website/js/jquer.js')}}"></script>
-    <script src="{{asset('website/js/bootstrap.bundle.min.js')}}"></script>
     <script src="{{asset('website/js/tiny-slider.js')}}"></script>
     <script src="{{asset('website/js/aos.js')}}"></script>
     <script src="{{asset('website/js/navbar.js')}}"></script>
     <script src="{{asset('website/js/counter.js')}}"></script>
     <script src="{{asset('website/js/custom.js')}}"></script>
-    <script src="{{asset('website/js/custom.js')}}"></script>
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
    
  <script>
 (function() {
@@ -1309,13 +1265,6 @@ a {
     }
 })();
 </script>
-
-
-  
-        
-</script>
- <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-  <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
   <script>
       // Get the jump-up arrow element
 const jumpUpArrow = document.getElementById('jumpUpArrow');

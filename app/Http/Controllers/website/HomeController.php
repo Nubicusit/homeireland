@@ -233,33 +233,12 @@ class HomeController extends Controller
             abort(404);
         }
 
-        $userId = Auth::id();
-        $prop_images = $automobile->Automobile_images;
-        $amenities = Schema::hasTable('amenities_on_properties')
-            ? DB::table('amenities_on_properties')->where('property_id', $id)->get()
-            : collect();
-        $amenitiescount = $amenities->count();
+        $brandName = $automobile->brand;
+        if (ctype_digit((string) $brandName)) {
+            $brandName = DB::table('brand')->where('id', $brandName)->value('brand_name');
+        }
 
-        $savedproperty = $userId && Schema::hasTable('saved_properties')
-            ? DB::table('saved_properties')->where('user_id', $userId)->get()
-            : collect();
-        $chk = $userId && Schema::hasTable('saved_properties')
-            ? DB::table('saved_properties')->where('property_id', $id)->where('user_id', $userId)->exists()
-            : false;
-
-        $pageAds = $this->advertisementService->getPageAds('Automobile View');
-
-        return view('website.automobile_view', [
-            'automobile'     => $automobile,
-            'amenities'      => $amenities,
-            'prop_images'    => $prop_images,
-            'chk'            => $chk,
-            'savedproperty'  => $savedproperty,
-            'amenitiescount' => $amenitiescount,
-            'topads'         => $pageAds['topads'],
-            'middleads'      => $pageAds['middleads'],
-            'bottomads'      => $pageAds['bottomads'],
-        ]);
+        return view('website.automobile_view', compact('automobile', 'brandName'));
     }
 
     /**
@@ -479,8 +458,12 @@ class HomeController extends Controller
         $enquiry->phone       = $request->input('phone');
         $enquiry->message     = $request->input('message', '');
         $enquiry->type        = 2;
-        $enquiry->pets        = $request->input('pets');
-        $enquiry->no_of_adults = $request->input('no_of_adults', 1);
+        if (Schema::hasColumn('property_enquiries', 'pets')) {
+            $enquiry->pets = $request->input('pets');
+        }
+        if (Schema::hasColumn('property_enquiries', 'no_of_adults')) {
+            $enquiry->no_of_adults = $request->input('no_of_adults', 1);
+        }
         $enquiry->save();
 
         if ($request->ajax() || $request->wantsJson()) {
@@ -495,20 +478,32 @@ class HomeController extends Controller
 
     public function contactEnquiry(Request $request)
     {
-        $request->validate([
-            'name'  => 'required|string|max:255',
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
             'email' => 'required|email',
+            'phone' => 'nullable|required_with:automobile_id|string|max:20',
+            'message' => 'nullable|required_with:automobile_id|string|max:5000',
+            'automobile_id' => 'nullable|integer',
+            'category' => 'nullable|in:rent,parking,payment,refund,tl',
         ]);
+        $message = $data['message'] ?? '';
+        if (isset($data['automobile_id'])) {
+            $automobile = Automobiles::where('status', 1)->findOrFail($data['automobile_id']);
+            $message = 'Vehicle enquiry for listing ' . $automobile->id . "\n" . $message;
+        } elseif (isset($data['category'])) {
+            $message = 'Category: ' . $data['category'] . "\n" . $message;
+        }
 
         $contact = new PropertyEnquiry();
         $contact->property_id = 0;
-        $contact->name        = $request->input('name');
-        $contact->email       = $request->input('email');
-        $contact->type        = 1;
-        $contact->message     = $request->input('message', '');
+        $contact->name = $data['name'];
+        $contact->email = $data['email'];
+        $contact->phone = $data['phone'] ?? null;
+        $contact->type = 1;
+        $contact->message = $message;
         $contact->save();
 
-        Session::put('confirm', 'done');
+        Session::flash('confirm', 'done');
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([

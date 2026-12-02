@@ -325,13 +325,13 @@
          <br>
            <!--===================BREAD CRUMBS ENDS============-->
     <!--=======================head======================-->
-    <?php $page=isset($_GET['page'])?($_GET['page']):1;
-    $user_present=isset($_GET['user_id'])?($_GET['user_id']):'';
-    ?>
-     <form action="{{url('filter-properties')}}"style="border:7px solid red" id="myForm" class="myform">
-         <br>
-         <input type="hidden" name="page" id="page" value="<?=$page?>">
-          <input type="hidden" name="user_id" id="user_id" value="<?=$user_present?>">
+    <form action="{{ url('filter-properties') }}" method="GET" style="border:7px solid red" id="myForm" class="myform">
+        <br>
+        <input type="hidden" name="user_id" value="{{ request()->integer('user_id') ?: '' }}">
+        <input type="hidden" name="search_type" value="{{ request()->query('search_type', 'all') }}">
+        @if (session('main_categorty'))
+            <input type="hidden" name="main_cat" value="{{ session('main_categorty') }}">
+        @endif
           <center>
                 <h4><b>{{$search_title}}</b></h4>
             </center>
@@ -366,7 +366,7 @@
               <option value="2">Sharing</option>
               <option value="3">Commercial</option>
               <option value="8">Holiday Home</option>
-              <option value="7">Parking</option>
+              <option value="4">Parking</option>
               <!-- <p>SALE</p> -->
               <option value="" class="h3" disabled>SALE</option>
               <option value="5">House</option>
@@ -398,8 +398,8 @@
                     <div class="row row11 ">
     <div class="col-lg-3 col-md-4 col-sm-12 mt-3 row111">
         <div class="form-group">
-            <label for="exampleFormControlInput1"><i class="fa fa-map-marker" aria-hidden="true"></i>&nbsp;Location</label>
-            <input type="text" list="browsers" id="browser" name="location" class="form-control custom-width"  placeholder="County/City/Town/Street/EIR Code" value="{{isset($data['location'])?$data['location']:""}}">
+            <label for="browser"><i class="fa fa-map-marker" aria-hidden="true"></i>&nbsp;Location</label>
+            <input type="text" list="browsers" id="browser" name="location" class="form-control custom-width"  placeholder="County/City/Town/Street/EIR Code" value="{{ request()->query('location') }}">
             
             <datalist id="browsers">
                 @foreach($counties as $coun)
@@ -410,14 +410,14 @@
     </div>
     <div class="col-lg-3 col-md-4 col-sm-12 mt-3 row111">
         <div class="form-group">
-            <label for="exampleFormControlInput1">Minimum Price</label>
-            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="min_price" class="form-control custom-width1" id="exampleFormControlInput1" placeholder="Minimum Price" value="{{isset($data['min_price'])?$data['min_price']:""}}">
+            <label for="min-price">Minimum Price</label>
+            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="min_price" class="form-control custom-width1" id="min-price" placeholder="Minimum Price" value="{{ request()->query('min_price') }}">
         </div>
     </div>
     <div class="col-lg-3 col-md-4 col-sm-12 mt-3 row111">
         <div class="form-group">
-            <label for="exampleFormControlInput1">Maximum Price</label>
-            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="max_price" class="form-control custom-width1" id="exampleFormControlInput1" placeholder="Maximum Price" value="{{isset($data['max_price'])?$data['max_price']:""}}">
+            <label for="max-price">Maximum Price</label>
+            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="max_price" class="form-control custom-width1" id="max-price" placeholder="Maximum Price" value="{{ request()->query('max_price') }}">
         </div>
     </div>
 </div>
@@ -425,20 +425,20 @@
 <div class="row row12">
     <div class="col-lg-3 col-md-4 col-sm-12 mt-3 custom-margin1">
         <div class="form-group">
-            <label for="exampleFormControlInput1">Minimum Bedroom</label>
-            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="min_bed" class="form-control custom-width1" id="exampleFormControlInput1" placeholder="Minimum Bed" value="{{isset($data['min_bed'])?$data['min_bed']:""}}">
+            <label for="min-bed">Minimum Bedroom</label>
+            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="min_bed" class="form-control custom-width1" id="min-bed" placeholder="Minimum Bed" value="{{ request()->query('min_bed') }}">
         </div>
     </div>
     <div class="col-lg-3 col-md-4 col-sm-12 mt-3 custom-margin2">
         <div class="form-group">
-            <label for="exampleFormControlInput1">Maximum Bedroom</label>
-            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="max_bed" class="form-control custom-width1" id="exampleFormControlInput1" placeholder="Maximum Bed" value="{{isset($data['max_bed'])?$data['max_bed']:""}}">
+            <label for="max-bed">Maximum Bedroom</label>
+            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="max_bed" class="form-control custom-width1" id="max-bed" placeholder="Maximum Bed" value="{{ request()->query('max_bed') }}">
         </div>
     </div>
     <div class="col-lg-3 col-md-4 col-sm-12 mt-3 custom-margin3">
         <div class="form-group">
-            <label for="exampleFormControlInput1">Minimum Bathrooms</label>
-            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="min_bathroom" class="form-control custom-width1" id="exampleFormControlInput1" placeholder="Minimum Bath" value="{{isset($data['min_bathroom'])?$data['min_bathroom']:""}}">
+            <label for="min-bathroom">Minimum Bathrooms</label>
+            <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" name="min_bathroom" class="form-control custom-width1" id="min-bathroom" placeholder="Minimum Bath" value="{{ request()->query('min_bathroom') }}">
         </div>
     </div>
     </div>
@@ -446,14 +446,14 @@
     <div class="row row12">
     <div class="col-lg-2 col-md-2 col-sm-12 mt-3 custom-margin2">
         <div class="form-group">
-            <label for="exampleFormControlInput1">From date</label>
-            <input type="date" name="fdate" class="form-control custom-width1" id="exampleFormControlInput1" placeholder="Maximum Bed" value="{{isset($data['fdate'])?$data['fdate']:""}}">
+            <label for="holiday-from">From date</label>
+            <input type="date" name="fdate" class="form-control custom-width1" id="holiday-from" placeholder="Maximum Bed" value="{{ request()->query('fdate') }}">
         </div>
         </div>
         <div class="col-lg-2 col-md-2 col-sm-12 mt-3 custom-margin3">
         <div class="form-group">
-            <label for="exampleFormControlInput1">To date</label>
-            <input type="date" name="tdate" class="form-control custom-width1" id="exampleFormControlInput1" placeholder="Minimum Bath" value="{{isset($data['tdate'])?$data['tdate']:""}}">
+            <label for="holiday-to">To date</label>
+            <input type="date" name="tdate" class="form-control custom-width1" id="holiday-to" placeholder="Minimum Bath" value="{{ request()->query('tdate') }}">
         </div>
     </div>
     <div class="col-lg-3 col-md-4 col-sm-12 mt-3 custom-margin3"></div>
@@ -471,21 +471,21 @@
                         <label for="exampleFormControlInput1">Type Of Bedroom</label>
                         <?php
                             $a=$b=$c=$d="";
-                            if(isset($data['bed_type']))
+                            if(is_array(request()->query('bed_type')))
                             {
-                                if(in_array("Single room",$data['bed_type']))
+                                if(in_array("Single room",request()->query('bed_type')))
                                 {
                                     $a="selected";
                                 }
-                                if(in_array("Double room",$data['bed_type']))
+                                if(in_array("Double room",request()->query('bed_type')))
                                 {
                                     $b="selected";
                                 }
-                                if(in_array("Twin room",$data['bed_type']))
+                                if(in_array("Twin room",request()->query('bed_type')))
                                 {
                                     $c="selected";
                                 }
-                                if(in_array("Shared room",$data['bed_type']))
+                                if(in_array("Shared room",request()->query('bed_type')))
                                 {
                                     $d="selected";
                                 }
@@ -505,17 +505,17 @@
                         <div class="form-group">
                             <?php
                             $a=$b=$c="";
-                            if(isset($data['preference']))
+                            if(request()->filled('preference'))
                             {
-                                if($data['preference']=="Female only")
+                                if(request()->query('preference')=="Female only")
                                 {
                                     $a="selected";
                                 }
-                                if($data['preference']=="Male only")
+                                if(request()->query('preference')=="Male only")
                                 {
                                     $b="selected";
                                 }
-                                if($data['preference']=="Either")
+                                if(request()->query('preference')=="Either")
                                 {
                                     $c="selected";
                                 }
@@ -762,37 +762,37 @@
          <?php
                                        $a=$b=$c=$e=$d=$f="";
                                       $no_tenants= "";
-                                       if(isset($data['no_tenants']))
+                                       if(request()->filled('no_tenants'))
                                        {
-                                           $no_tenants= $data['no_tenants'];
-                                           if($data['no_tenants']=="1")
+                                           $no_tenants= request()->integer('no_tenants');
+                                           if(request()->integer('no_tenants')=="1")
                                            {
                                                $a="selected";
                                            }
-                                           if($data['no_tenants']=="2")
+                                           if(request()->integer('no_tenants')=="2")
                                            {
                                                $b="selected";
                                            }
-                                           if($data['no_tenants']=="3")
+                                           if(request()->integer('no_tenants')=="3")
                                            {
                                                $c="selected";
                                            }
-                                           if($data['no_tenants']=="4")
+                                           if(request()->integer('no_tenants')=="4")
                                            {
                                                $d="selected";
                                            }
-                                           if($data['no_tenants']=="5")
+                                           if(request()->integer('no_tenants')=="5")
                                            {
                                                $e="selected";
                                            }
-                                           if($data['no_tenants']=="6")
+                                           if(request()->integer('no_tenants')=="6")
                                            {
                                                $f="selected";
                                            }
                                        }
                                        ?>
                         
-        <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" class="" size="2" value="<?=$no_tenants?>" name="no_tenants" >
+        <input type="number" min="0"  oninput="this.value = Math.abs(this.value)" class="" size="2" value="{{ request()->integer('no_tenants') ?: '' }}" name="no_tenants" >
         <!--<select class="form-control form-select1" id="countryId" name="no_tenants" data-gmap-addr-donator="5">-->
         <!--    <option value="">Select</option>-->
         <!--    <option value="1" <?=$a?>>1 Tenant</option>-->
@@ -981,6 +981,9 @@
                 <center><br><br>
                    <button id="search_btn" style=" padding:10px; background-color:#dc3545; border:1px solid #dc3545; border-radius:5px;margin-bottom:5px;color:white;" class="customised_searchbtn" >SEARCH &nbsp;<i class="fa fa-search" aria-hidden="true"></i></button>
                      </form>
+    @if ($allproperties->total() === 0)
+        <p class="text-center mt-4">No properties match your search.</p>
+    @endif
                     <!-- </form></form> -->
                      <?php
                      $search_type=Session::get('search_type');
@@ -2004,61 +2007,8 @@
 @endif   
 <!--=====================BOTTOM AD ENDS===================================-->      
     <br>       
-<script>
-    $(document).ready(function()
-    {
-  
-   
-           $('.prev-save').click(function(){
-               if($("#cat-id").val()=="")
-   {
-    //   alert("Please select Category");
-    //   return false;
-   }
-             var page = $("#page").val();
-             if(page>1)
-             {
-               page=parseInt(page)-parseInt(1);
-               $("#page").val(page);
-               $('#search_btn').trigger( "click" );
-             }
-          });
-          $('.next-save').click(function(){
-              if($("#cat-id").val()=="")
-   {
-    //   alert("Please select Category");
-    //   return false;
-   }
-             var page = $("#page").val();
-             page=parseInt(page)+parseInt(1);
-            //  alert(page);
-             $("#page").val(page);
-             $('#search_btn').trigger( "click" );
-          });
-   });
-</script>
- <script>
-            // Instantiate the Bootstrap carousel
-$('.multi-item-carousel').carousel({
-  interval: 2000
-});
 
-// for every slide in carousel, copy the next slide's item in the slide.
-// Do the same for the next, next item.
-$('.multi-item-carousel .item').each(function(){
-  var next = $(this).next();
-  if (!next.length) {
-    next = $(this).siblings(':first');
-  }
-  next.children(':first-child').clone().appendTo($(this));
   
-  if (next.next().length>0) {
-    next.next().children(':first-child').clone().appendTo($(this));
-  } else {
-  	$(this).siblings(':first').children(':first-child').clone().appendTo($(this));
-  }
-});
-        </script> 
 
   
 
