@@ -119,24 +119,16 @@ class PropertyService implements PropertyServiceInterface
     public function searchProperties(Request $request): array
     {
         $filters = $request->only([
-            'county', 'city', 'main_cat', 'search_type',
-            'min_price', 'max_price', 'bedrooms', 'bathrooms'
+            'location', 'county', 'city', 'main_cat', 'search_type',
+            'min_price', 'max_price', 'min_bed', 'max_bed', 'min_bathroom', 'bedrooms', 'bathrooms',
+            'property_type', 'preference', 'bed_type', 'no_tenants', 'user_id', 'fdate', 'tdate',
         ]);
-
-        if ($request->has('search_type')) {
-            session(['search_type' => $request->input('search_type')]);
-        } elseif (!session()->has('search_type')) {
-            session(['search_type' => 'all']);
-        }
-
-        if ($request->has('main_cat')) {
-            session(['main_categorty' => $request->input('main_cat')]);
-        }
-
-        $mainCat = $request->input('main_cat', session('main_categorty'));
-        if (!empty($mainCat)) {
-            $filters['main_cat'] = $mainCat;
-        }
+        $mainCat = $request->integer('main_cat') ?: null;
+        $filters['main_cat'] = $mainCat;
+        session([
+            'search_type' => $request->query('search_type', 'all'),
+            'main_categorty' => $mainCat,
+        ]);
 
         $allproperties = $this->propertyRepository->search($filters, 15);
 
@@ -274,26 +266,30 @@ class PropertyService implements PropertyServiceInterface
 
     public function getParkingSlots(Request $request): array
     {
-        $city = $request->input('city', session('city_session'));
+        $city = trim($request->string('city', session('city_session') ?? '')->toString());
         $parkingCat = session('parking_cat', 'Rent');
 
         if (Schema::hasTable('parking_slots')) {
-            $query = ParkingSlot::query();
-            if (!empty($parkingCat)) {
+            $query = ParkingSlot::query()->whereIn('status', ['active', '1']);
+            if (!empty($parkingCat) && Schema::hasColumn('parking_slots', 'transaction_type')) {
                 $query->where('transaction_type', $parkingCat);
             }
-            if (!empty($city)) {
-                $words = explode(' ', (string) $city);
-                $query->where('full_address', 'like', '%' . ($words[0] ?? '') . '%');
+            if ($city !== '') {
+                $query->where(function ($query) use ($city) {
+                    $query->where('full_address', 'like', "%{$city}%")
+                        ->orWhere('town', 'like', "%{$city}%")
+                        ->orWhere('district', 'like', "%{$city}%");
+                });
             }
-            $parkingslots = $query->paginate(15);
-            $featuredslots = ParkingSlot::where('make_featured', 'on')->take(6)->get();
+            $featuredColumn = Schema::hasColumn('parking_slots', 'make_featured') ? 'make_featured' : 'featured';
+            $featuredslots = (clone $query)->whereIn($featuredColumn, ['on', '1'])->latest('id')->take(6)->get();
+            $parkingslots = $query->latest('id')->paginate(15)->withQueryString();
         } else {
             $query = Property::query()->with(['User', 'property_images'])->where('main_cat', 4)->where('status', 1);
             if (!empty($city)) {
                 $query->where('city', 'like', '%' . $city . '%');
             }
-            $parkingslots = $query->paginate(15);
+            $parkingslots = $query->latest('id')->paginate(15)->withQueryString();
             $featuredslots = Property::query()->with(['User', 'property_images'])->where('main_cat', 4)->where('status', 1)->take(6)->get();
         }
 
@@ -310,32 +306,37 @@ class PropertyService implements PropertyServiceInterface
                 : DB::table('ads')->where('ad_id', 1)->where('status', '1')->get())
             : collect();
 
+        $string = $city;
+
         return compact(
             'parkingslots',
             'featuredslots',
             'featuredslotscount',
             'parkingslotscount',
             'topads',
-            'banners'
+            'banners',
+            'string',
         );
     }
 
     public function getParkingSlotDetail(int $id): array
     {
-        $property = Schema::hasTable('parking_slots')
-            ? ParkingSlot::find($id)
-            : Property::query()->with(['User', 'property_images'])->where('main_cat', 4)->find($id);
+        $hasParkingTable = Schema::hasTable('parking_slots');
+        $property = $hasParkingTable
+            ? ParkingSlot::whereIn('status', ['active', '1'])->find($id)
+            : Property::query()->where('main_cat', 4)->where('status', 1)->find($id);
 
         if (! $property) {
             abort(404);
         }
 
-        $property->increment('view_count');
+        if (!$hasParkingTable || Schema::hasColumn('parking_slots', 'view_count')) {
+            $property->increment('view_count');
+        }
 
-        $banners = Schema::hasTable('banners')
-            ? Banner::where('status', 'active')->where('page', 'property')->orderBy('sort_order', 'asc')->get()
-            : collect();
+        $photo = $hasParkingTable ? $property->image : $property->main_image;
+        $photoDirectory = $hasParkingTable ? 'uploads/slots/' : 'uploads/properties/';
 
-        return compact('property', 'banners');
+        return compact('property', 'photo', 'photoDirectory');
     }
 }

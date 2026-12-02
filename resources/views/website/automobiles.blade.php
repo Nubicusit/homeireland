@@ -345,112 +345,69 @@ overflow-y:scroll;
   
   
   
-  <?php
-$vselect=isset($_GET['vehicle'])?$_GET['vehicle']:"";
-$tselect=isset($_GET['main_name'])?$_GET['main_name']:"";
-$cselect=isset($_GET['county'])?$_GET['county']:"";
-$pselect=isset($_GET['user_type'])?$_GET['user_type']:"";
-
-$bselect=isset($_GET['brand'])?$_GET['brand']:"";
-$mselect=isset($_GET['modal'])?$_GET['modal']:"";
-$coselect=isset($_GET['color'])?$_GET['color']:"";
-$fselect=isset($_GET['fuel'])?$_GET['fuel']:"";
-?>
-<!--=================quick search=====-->
-<section >
-  <div style="padding-bottom:5px;background-color:red;width:100%;height:auto;margin-top:0px;padding:10px">
-    <div class="row">
-         <div class="col-md-1 col-lg-1 col-sm-6 col-xs-4">
+@php
+    $vehicle = request()->integer('vehicle');
+    $brand = request()->integer('brand');
+    $model = request()->integer('modal');
+    $year = request()->integer('year');
+    $county = request()->query('county');
+@endphp
+<section class="bg-danger p-3">
+    <form action="{{ url('filterautomobiles') }}" method="GET" class="container">
+        <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-5">
+            <div class="col">
+                <label class="form-label text-white" for="vehicle-type">Choose vehicle</label>
+                <select class="form-select" id="vehicle-type" name="vehicle">
+                    <option value="">Any</option>
+                    @foreach ($filter_arr[0] as $type)
+                        <option value="{{ $type->id }}" @selected($vehicle === (int) $type->id)>{{ $type->auto_name }}</option>
+                    @endforeach
+                </select>
             </div>
-        <div class="col-md-2 col-lg-2 col-sm-6 col-xs-4">
-           <div class="my-5">
-               <form action="/filterautomobiles"  method="GET">
-                            <label class="form-label text-white">CHOOSE VEHICLE</label>
-                                <select class="form-select form-select-lg"  name="vehicle">
-                                    <option value="">--ANY--</option>
-                                <?php foreach($filter_arr[0] as $type)
-                                {
-                                    
-                                    ?>
-                                    <option value="<?=$type->id?>" <?php if($vselect==$type->id){echo"selected";}?>><?=$type->auto_name?></option>
-                                    <?php
-                                }
-                                ?>
-                                </select>
-                        </div>
+            <div class="col">
+                <label class="form-label text-white" for="vehicle-brand">Make / Brand</label>
+                <select class="form-select" id="vehicle-brand" name="brand">
+                    <option value="">Any</option>
+                    @foreach ($filter_arr[2] as $make)
+                        <option value="{{ $make->id }}" @selected($brand === (int) $make->id)>{{ $make->brand_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col">
+                <label class="form-label text-white" for="vehicle-model">Model</label>
+                <select class="form-select" id="vehicle-model" name="modal" @disabled(!$brand)>
+                    <option value="">{{ $brand ? 'Any' : 'Select a make first' }}</option>
+                    @if ($brand)
+                        @foreach ($filter_arr[1]->where('brand_id', $brand) as $item)
+                            <option value="{{ $item->id }}" @selected($model === (int) $item->id)>{{ $item->model_name }}</option>
+                        @endforeach
+                    @endif
+                </select>
+            </div>
+            <div class="col">
+                <label class="form-label text-white" for="vehicle-year">Year</label>
+                <select class="form-select" id="vehicle-year" name="year">
+                    <option value="">Any</option>
+                    @for ($option = now()->year; $option >= 1928; $option--)
+                        <option value="{{ $option }}" @selected($year === $option)>{{ $option }}</option>
+                    @endfor
+                </select>
+            </div>
+            <div class="col">
+                <label class="form-label text-white" for="vehicle-county">County</label>
+                <select class="form-select" id="vehicle-county" name="county">
+                    <option value="">Any</option>
+                    @foreach ($filter_arr[6] as $region)
+                        <option value="{{ $region->name }}" @selected($county === $region->name)>{{ $region->name }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
-        <div class="col-md-2 col-lg-2 col-sm-6 col-xs-4">
-            <div class="my-5">
-                            <label class="form-label text-white">MAKE / BRAND</label>
-                                <select class="form-select form-select-lg"  name="brand" id="mySelect">
-                                     <option value="">--Select--</option>
-                                <?php foreach($filter_arr[2] as $type)
-                                {
-                                    
-                                    ?>
-                                    <option value="<?=$type->id?>" <?php if($bselect==$type->id){echo"selected";}?>><?=$type->brand_name?></option>
-                                    <?php
-                                }
-                                ?>
-                                </select>
-                        </div>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+            <button type="submit" class="btn btn-warning fw-bold">Quick search</button>
+            <a class="btn btn-warning fw-bold" href="{{ url('filterautomobiles') }}">Browse all</a>
         </div>
-        <div class="col-md-2 col-lg-2 col-sm-6 col-xs-4">
-            <div class="my-5">
-                            <label class="form-label text-white"> MODEL</label>
-                                <select class="form-select form-select-lg"  name="modal" id="brand_model">
-                                    <option value="">--Select Make--</option>
-                               
-                                </select>
-                        </div>
-        </div>
-        <div class="col-md-2 col-lg-2 col-sm-6 col-xs-4">
-            <div class="my-5">
-                            <label class="form-label text-white">YEAR</label> 
-                            <input type="hidden" value="" id="miny" name="min_y">
-                                <select class="form-select form-select-lg"  name="max_y" id="mySelect">
-                                    <option value="">--Select--</option>
-                                  <?php 
-                                  $current_year=date('Y');
-                                  for($i=$current_year;$i>=1928;$i--)
-                                  { 
-                                  ?>
-                                  <option value="<?=$i?>"><?=$i?></option>
-                                  <?php 
-                                  }
-                                  ?>
-                                </select>
-                        </div>
-        </div>
-        <div class="col-md-2 col-lg-2 col-sm-6 col-xs-4">
-            <div class="my-5">
-                            <label class="form-label text-white">COUNTY</label>
-                                <select class="form-select form-select-lg"  name="county">
-                                    <option value="">--Select--</option>
-                                <?php foreach($filter_arr[6] as $type)
-                                {
-                                    
-                                    ?>
-                                    <option value="<?=$type->name?>"<?php if($cselect==$type->name){echo"selected";}?>><?=$type->name?></option>
-                                    <?php
-                                }
-                                ?>
-                                </select>
-                        </div>
-        </div>
-     </div>
-     <div class="row">
-      <div class="col-md-12 col-lg-12 col-sm-12 col-xs-12">
-           <div class="text-center d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2">
-                            <button type="submit" class="btn btn-sm fs-4 fw-bold" style="background-color:#FFF200;width:160px;height:50px;border:0;font-weight:bold;text-transform:uppercase; border-radius: 5px;">QUICK SEARCH</button>
-                            </form>
-                           <a href="/filterautomobiles"> <button type="submit" class="btn btn-sm fs-4 fw-bold" style="background-color:#FFF200;width:160px;height:50px;border:0;font-weight:bold;text-transform:uppercase; border-radius: 5px;" id="btnconnecter">BROWSE ALL</button></a>
-                           
-                        </div>
-        </div>
-        
-      </div>
-    </div>
+    </form>
 </section>
 
 <!--=====quick search ends====-->
@@ -527,25 +484,18 @@ $fselect=isset($_GET['fuel'])?$_GET['fuel']:"";
                     
 
                       @forelse($data->where('subcription_type',1)->values()  as  $d)
-                            <div class="col-xl-3  col-xxl-3 col-lg-3 property-item "onclick="highlightProperty(this)" >
-                                <a href="{{url('view_automobiles')}}?no={{$d->id}}" class="img">
+                            <div class="col-xl-3  col-xxl-3 col-lg-3 property-item">
+                                <a href="{{ url('automobile/' . $d->id) }}" class="img">
                                    
                                      
                                      
-                                   <?php
-                                   if($d->type==3)
-                                   {
-                                       $type="For Hire";
-                                   }
-                                   if($d->type==2)
-                                   {
-                                      $type="Used - For Sale"; 
-                                   }
-                                   else
-                                   {
-                                      $type="New - For Sale"; 
-                                   }
-                                   ?>
+                                   @php
+                                       $type = match ((int) $d->type) {
+                                           3 => 'For Hire',
+                                           2 => 'Used - For Sale',
+                                           default => 'New - For Sale',
+                                       };
+                                   @endphp
                                 
                                     
                                     
@@ -613,25 +563,18 @@ $fselect=isset($_GET['fuel'])?$_GET['fuel']:"";
                     
 
                       @forelse($data->whereIn('subcription_type',[3,4,5])->values()  as  $d)
-                            <div class="col-xl-3  col-xxl-3 col-lg-3 property-item " onclick="highlightProperty(this)" >
-                                <a href="{{url('view_automobiles')}}?no={{$d->id}}" class="img">
+                            <div class="col-xl-3  col-xxl-3 col-lg-3 property-item">
+                                <a href="{{ url('automobile/' . $d->id) }}" class="img">
                                    
                                      
                                      
-                                   <?php
-                                   if($d->type==3)
-                                   {
-                                       $type="For Hire";
-                                   }
-                                   if($d->type==2)
-                                   {
-                                      $type="Used - For Sale"; 
-                                   }
-                                   else
-                                   {
-                                      $type="New - For Sale"; 
-                                   }
-                                   ?>
+                                   @php
+                                       $type = match ((int) $d->type) {
+                                           3 => 'For Hire',
+                                           2 => 'Used - For Sale',
+                                           default => 'New - For Sale',
+                                       };
+                                   @endphp
                                 
                                     
                                     
@@ -722,25 +665,18 @@ $fselect=isset($_GET['fuel'])?$_GET['fuel']:"";
                     
 
                       @forelse($data->where('subcription_type',2)->values()  as  $d)
-                            <div class="col-xl-3  col-xxl-3 col-lg-3 property-item " onclick="highlightProperty(this)" >
-                                <a href="{{url('view_automobiles')}}?no={{$d->id}}" class="img">
+                            <div class="col-xl-3  col-xxl-3 col-lg-3 property-item">
+                                <a href="{{ url('automobile/' . $d->id) }}" class="img">
                                    
                                      
                                      
-                                   <?php
-                                   if($d->type==3)
-                                   {
-                                       $type="For Hire";
-                                   }
-                                   if($d->type==2)
-                                   {
-                                      $type="Used - For Sale"; 
-                                   }
-                                   else
-                                   {
-                                      $type="New - For Sale"; 
-                                   }
-                                   ?>
+                                   @php
+                                       $type = match ((int) $d->type) {
+                                           3 => 'For Hire',
+                                           2 => 'Used - For Sale',
+                                           default => 'New - For Sale',
+                                       };
+                                   @endphp
                                 
                                     
                                     
@@ -816,87 +752,41 @@ $fselect=isset($_GET['fuel'])?$_GET['fuel']:"";
 @endif   
          <!--=====================BOTTOM AD ENDS===================================-->
 
+    @if ($data->isEmpty())
+        <p class="text-center my-5">No vehicles match your search.</p>
+    @endif
+    <div class="d-flex justify-content-center my-4">{{ $data->links() }}</div>
 </main>
 <script>
-    
-    // Get the select element
-var selectElement = document.getElementById('mySelect');
+(() => {
+    const brand = document.getElementById('vehicle-brand');
+    const model = document.getElementById('vehicle-model');
+    const modelUrl = @json(route('GetBrandModel'));
+    let pending;
 
-// Get the selected value
-var selectedValue = selectElement.value;
-var inputElement = document.getElementById('miny');
-// Add event listener for change event
-selectElement.addEventListener('change', function() {
-    var selectedValue = this.value;
-    console.log(selectedValue); // This will log the value each time the selection changes
-     inputElement.value = selectedValue;
-});
+    brand.addEventListener('change', async () => {
+        pending?.abort();
+        model.replaceChildren(new Option(brand.value ? 'Loading models…' : 'Select a make first', ''));
+        model.disabled = true;
+        if (!brand.value) return;
 
-
-</script>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-// <script type="text/javascript">
-//      $('#mySelect').on('change', function() {
-//             // Your logic here
-//             var type_id = $(this).val();
-//             // alert(type_id);
-//              var csrfToken = $('meta[name="csrf-token"]').attr('content');
-//           $.ajaxSetup({
-//             headers: {
-//           'X-CSRF-TOKEN': csrfToken
-//     }
-// });
-//               $.ajax({
-//         method:'POST',        
-//         url:"{{ url('/get_brand_model') }}",
-//         data:{type_id:type_id},
-//         success:function(data){
-// // alert(data)
-// $('#brand_model').html(data);
-//         }
-//      });
-//         });
-// </script>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        // Your JS code here
-        // console.log("Page content loaded");
-        
-        const brand=document.getElementById('mySelect');
-        
-        getBrandModel();
-        
-        brand.addEventListener('change',function(){
-            getBrandModel();
-        });
-        
-        function getBrandModel(){
-            $.ajax({
-                url:"{{route('GetBrandModel')}}",
-                method:"GET",
-                data:{
-                    'brand_id':brand.value
-                },
-                success: function (response) {
-
-                    const modelSelect = document.getElementById("brand_model");
-                    modelSelect.innerHTML = '<option value="">--Select Model--</option>';
-                
-                    response.Model.forEach(item => {
-                        const option = document.createElement("option");
-                        option.value = item.id;
-                        option.textContent = item.model_name;
-                        modelSelect.appendChild(option);
-                    });
-                }
-            })
+        const lookup = new AbortController();
+        pending = lookup;
+        const url = new URL(modelUrl);
+        url.searchParams.set('brand_id', brand.value);
+        try {
+            const response = await fetch(url, { signal: lookup.signal, headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error('Model lookup failed');
+            const { Model: models } = await response.json();
+            if (pending !== lookup) return;
+            model.replaceChildren(new Option('Any', ''), ...models.map(item => new Option(item.model_name, item.id)));
+            model.disabled = false;
+        } catch (error) {
+            if (pending === lookup && !lookup.signal.aborted) {
+                model.replaceChildren(new Option('Models unavailable', ''));
+            }
         }
-        
-        
-        
-        // console.log(brand);
     });
+})();
 </script>
- @endsection
+@endsection

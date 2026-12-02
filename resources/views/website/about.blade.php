@@ -118,13 +118,9 @@
     <!--</div>-->
 
 <div class="section">
-    <div class="row row11"> 
-        <img src="{{asset('uploads/AD_BANNER/b.jpg')}}" alt="Chicago" style="width:100%;height:100%">
-        <div class="carousel-caption">
-          <!--<h3>Chicago</h3>-->
-          <!--<p>Thank you, Chicago!</p>-->
-        </div>
-     </div>
+    <div class="row11">
+        <img src="{{ asset('uploads/AD_BANNER/b.jpg') }}" alt="" class="d-block w-100 h-100">
+    </div>
 </div>
 
 
@@ -590,7 +586,7 @@
             <div class="item">
               <div class="testimonial">
                 <img
-                  src="{{asset('website/images/person_4.jpg')}}"
+                  src="{{asset('website/images/person_4-min.jpg')}}"
                   alt="Image"
                   class="img-fluid rounded-circle w-25 mb-4"
                 />

@@ -399,14 +399,14 @@ li {
                             <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 brtop-20">
                                 <div class="profile-details clearfix border-radius-3">
                                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                                        <h3 class="font-roboto regular">Profile Created on : <span>{{ Auth::user()->created_at->format('F j, Y') }}</span><span class="edit hover-click"><a href="https://www.helloaddress.com/nc/edit/profile"></a></span></h3>
+                                        <h3 class="font-roboto regular">Profile Created on : <span>{{ Auth::user()->created_at?->format('F j, Y') ?? 'Unavailable' }}</span><span class="edit hover-click"><a href="https://www.helloaddress.com/nc/edit/profile"></a></span></h3>
                                     </div>
                                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 text-center brtop-20 brbottom-20">
                                         <div class="profile-img clearfix">
                                         @if(Auth::user()=="")
-                                          <img alt="User Pic"  src="{{asset('uploads/Agent/demo.png')}}"id="profile-image1" height="200px" width="230px">
+                                          <img alt="User Pic"  src="{{asset('dashboard/assets/images/avatars/1.jpg')}}"id="profile-image1" height="200px" width="230px">
                                       @else
-                                         <img alt="User Pic"  src="{{asset('uploads/Agent/'.Auth::user()->image)}}"id="profile-image1" height="200">
+                                         <img alt="User Pic"  src="{{asset(Auth::user()->image ? 'uploads/Agent/' . Auth::user()->image : 'dashboard/assets/images/avatars/1.jpg')}}"id="profile-image1" height="200">
                                         @endif
  </div>
                                         <h1 class="font-nunito semi-bold">{{Auth::user()->name}}</h1>
@@ -1238,35 +1238,6 @@ li {
 <!--    </div>-->
 <!--</div>-->
 
- <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous">
-          
-</script>
-<script>// Get the modal
-var modal = document.getElementById("myModal");
-
-// Get the button that opens the modal
-var openBtn = document.getElementById("openModalBtn");
-
-// Get the <span> element that closes the modal
-var span = document.getElementsByClassName("close")[0];
-
-// When the user clicks on the button, open the modal
-openBtn.onclick = function() {
-  modal.style.display = "block";
-}
-
-// When the user clicks on <span> (x), close the modal
-span.onclick = function() {
-  modal.style.display = "none";
-}
-
-// When the user clicks anywhere outside of the modal, close it
-window.onclick = function(event) {
-  if (event.target == modal) {
-    modal.style.display = "none";
-  }
-}
-</script>
 
 <!--OLD script for the chat for sending msg-->
 

@@ -147,69 +147,31 @@
 {font-size:20px;font-weight:800;color:#D61E0F}
 </style>
  <!--============================BANNER STARTS=================================-->
-<banner>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-
-<body>
-<div class="">
-  <h2>Carousel Example</h2>
-  <div id="myCarousel" class="carousel slide-adv" data-ride="carousel">
-    <!-- Indicators -->
-    <ol class="carousel-indicators">
-      <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
-      <li data-target="#myCarousel" data-slide-to="1"></li>
-      <li data-target="#myCarousel" data-slide-to="2"></li>
-    </ol>
-
-    <!-- Wrapper for slides -->
+<div id="advertisement-carousel" class="carousel slide slide-adv" data-bs-ride="carousel" aria-label="Advertisement banners">
+    <div class="carousel-indicators">
+        @foreach (['a', 'b', 'c'] as $index => $image)
+            <button type="button" data-bs-target="#advertisement-carousel" data-bs-slide-to="{{ $index }}"
+                class="{{ $loop->first ? 'active' : '' }}" aria-label="Banner {{ $loop->iteration }}"
+                @if ($loop->first) aria-current="true" @endif></button>
+        @endforeach
+    </div>
     <div class="carousel-inner">
-
-      <div class="item active">
-        <img src="{{asset('uploads/AD_BANNER/a.jpg')}}" alt="Los Angeles" style="width:100%;height:50%">
-        <div class="carousel-caption">
-          <!--<h3>Los Angeles</h3>-->
-          <!--<p>LA is always so much fun!</p>-->
-        </div>
-      </div>
-
-      <div class="item">
-        <img src="{{asset('uploads/AD_BANNER/b.jpg')}}" alt="Chicago" style="width:100%;height:50%">
-        <div class="carousel-caption">
-          <!--<h3>Chicago</h3>-->
-          <!--<p>Thank you, Chicago!</p>-->
-        </div>
-      </div>
-    
-      <div class="item">
-        <img src="{{asset('uploads/AD_BANNER/c.jpg')}}" alt="New York" style="width:100%;height:50%">
-        <div class="carousel-caption">
-          <!--<h3>New York</h3>-->
-          <!--<p>We love the Big Apple!</p>-->
-        </div>
-      </div>
-  
+        @foreach (['a', 'b', 'c'] as $image)
+            <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                <img class="d-block w-100" src="{{ asset('uploads/AD_BANNER/' . $image . '.jpg') }}"
+                    alt="Advertisement banner {{ $loop->iteration }}">
+            </div>
+        @endforeach
     </div>
-
-    <!-- Left and right controls -->
-    <div id="icon">
-    <a class="left carousel-control" href="#myCarousel" data-slide="prev">
-      <span class="glyphicon glyphicon-chevron-left"></span>
-      <span class="sr-only">Previous</span>
-    </a>
-    <a class="right carousel-control" href="#myCarousel" data-slide="next">
-      <span class="glyphicon glyphicon-chevron-right"></span>
-      <span class="sr-only">Next</span>
-    </a>
-    </div>
-  </div>
+    <button type="button" class="carousel-control-prev" data-bs-target="#advertisement-carousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous banner</span>
+    </button>
+    <button type="button" class="carousel-control-next" data-bs-target="#advertisement-carousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next banner</span>
+    </button>
 </div>
-
-</body>
-</banner>
 <!--============================BANNER ENDS=================================-->
 <!--============================STEP START=================================-->
 <Section id="step">
@@ -411,8 +373,6 @@
 
        @if(count($topads)>0)
  <topadd>
-       <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-  <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
   <div class="row">
     <div class="col-md-12">
       <div class="carousel slide multi-item-carousel" id="theCarousel">
@@ -650,8 +610,6 @@
                             
        @if(count($bottomads)>0)
  <bottomadd>
-       <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-  <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
   <div class="row">
     <div class="col-md-12">
       <div class="carousel slide multi-item-carousel" id="theCarousel">
@@ -801,26 +759,5 @@
 
          
 <!--============================PREMIUM  ADS ENDS=================================-->
-<script>
-            // Instantiate the Bootstrap carousel
-$('.multi-item-carousel').carousel({
-  interval: 2000
-});
 
-// for every slide in carousel, copy the next slide's item in the slide.
-// Do the same for the next, next item.
-$('.multi-item-carousel .item').each(function(){
-  var next = $(this).next();
-  if (!next.length) {
-    next = $(this).siblings(':first');
-  }
-  next.children(':first-child').clone().appendTo($(this));
-  
-  if (next.next().length>0) {
-    next.next().children(':first-child').clone().appendTo($(this));
-  } else {
-  	$(this).siblings(':first').children(':first-child').clone().appendTo($(this));
-  }
-});
-        </script> 
 @endsection

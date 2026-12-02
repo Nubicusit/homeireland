@@ -345,7 +345,7 @@
                       <div class="widget-content-wrapper ">
                         <div class="widget-content-left mr-3">
                           <div class="widget-content-left">
-                            <img width="100" src="{{ asset('/uploads/Agent/' . $agent->image) }}" alt="" alt="">
+                            <img width="100" src="{{ asset($agent->image ? 'uploads/Agent/' . $agent->image : 'dashboard/assets/images/avatars/1.jpg') }}" alt="">
                           </div>
                         </div>
                         <div class="widget-content-left flex2">
@@ -597,7 +597,6 @@
       </div>
     </div>
   </div>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.getElementById('toggleEditPassword').addEventListener('click', function () {
@@ -666,7 +665,7 @@
       $('#show-password').hide();
     });
     $(function () {
-      $('[data-toggle="popover"]').popover()
+
     })
 
     $(document).on('click', '.edits', function () {

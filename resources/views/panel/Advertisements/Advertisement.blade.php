@@ -1,13 +1,9 @@
 @extends('layouts.panel.main')
 @section('content')
 
-<?php
-    foreach($Advertisement1 as $p)
-            {
-             $a[$p->id]=$p->page_name;
-             $a=array_unique($a);
-            }
-            ?>
+@php
+    $a = $Advertisement1->pluck('page_name', 'id')->unique();
+@endphp
 <!--search start-->
 <style>
 img{

@@ -394,7 +394,7 @@ body{
     </style>
 <!--=========SID-start========-->
 
-<script type="text/javascript" src="https://homeireland.ie//public/website/js/cookie-consent.js" charset="UTF-8"></script>
+<script type="text/javascript" src="{{ asset('website/js/cookie-consent.js') }}" charset="UTF-8"></script>
 <script type="text/javascript" charset="UTF-8">
 document.addEventListener('DOMContentLoaded', function () {
 cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palette":"light","language":"en","page_load_consent_levels":["strictly-necessary"],"notice_banner_reject_button_hide":false,"preferences_center_close_button_hide":false,"page_refresh_confirmation_buttons":false,"website_privacy_policy_url":"https://homeireland.ie/services#three`","website_name":"https://homeireland.ie/"});
@@ -415,7 +415,7 @@ cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palet
 
   <div class="hero">
       <div class="hero-slide">
-        @foreach($banners as $banner)
+        @forelse($banners as $banner)
        <div 
           class="img overlay mainbanner lazy-bg"
           data-src="{{asset('uploads/banner/'.$banner->image)}}" style=" position: relative;"> 
@@ -426,7 +426,9 @@ cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palet
        </div>
      
 
-        @endforeach
+        @empty
+            <div class="img overlay mainbanner" style="background-image: url('{{ asset('website/images/hero_bg_1.jpg') }}')"></div>
+        @endforelse
       </div>
       
  <!--<div class="line bg-dark" style="width:100% ;height:10px;"></div>-->
@@ -1532,7 +1534,6 @@ cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palet
   </div>
   <!--=========ADS COROSEL===-->
     
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   
     <!-- script for highliting the clicked property -->
   <script>
@@ -1552,7 +1553,6 @@ cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palet
 
 <script type="text/javascript">
   $(document).ready(function(){
-    $('.carousel').carousel();
     $('.catsubdiv').hide();
     $('.hidethree').hide();
 
@@ -1691,7 +1691,6 @@ cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palet
 </script>
 <script>
 $(document).ready(function() {
-const apiKey = 'a84cc6f1fd5246cd8d480e1af84939c0';
 
 $('#addressInput').on('input', function() {
     const inputText = $(this).val();
@@ -1743,49 +1742,4 @@ $('#addressInput').on('input', function() {
 });
 
 </script>
-<script>
-    (function () {
-    "use strict";
-
-    var cookieAlert = document.querySelector(".cookie-alert");
-    var acceptCookies = document.querySelector(".accept-cookies");
-
-    cookieAlert.offsetHeight; // Force browser to trigger reflow (https://stackoverflow.com/a/39451131)
-
-    if (!getCookie("acceptCookies")) {
-        cookieAlert.classList.add("show");
-    }
-
-    acceptCookies.addEventListener("click", function () {
-        setCookie("acceptCookies", true, 60);
-        cookieAlert.classList.remove("show");
-    });
-})();
-
-// Cookie functions stolen from w3schools
-function setCookie(cname, cvalue, exdays) {
-    var d = new Date();
-    d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
-    var expires = "expires=" + d.toUTCString();
-    document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
-}
-
-function getCookie(cname) {
-    var name = cname + "=";
-    var decodedCookie = decodeURIComponent(document.cookie);
-    var ca = decodedCookie.split(';');
-    for (var i = 0; i < ca.length; i++) {
-        var c = ca[i];
-        while (c.charAt(0) === ' ') {
-            c = c.substring(1);
-        }
-        if (c.indexOf(name) === 0) {
-            return c.substring(name.length, c.length);
-        }
-    }
-    return "";
-}
-</script>
-
-
 @endsection

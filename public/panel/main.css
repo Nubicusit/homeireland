@@ -6647,7 +6647,7 @@ body.search {
   display: inline-block;
   vertical-align: middle;
   margin: 0 4px;
-  background: url("../images/header_sprites.png") no-repeat;
+  background: transparent;
 }
 .header .rhs-linklist ul li.post-property-link span.post-property-ico,
 .header .rhs-linklist ul li.post-req-link span.post-property-ico {
@@ -6754,7 +6754,7 @@ body.search {
   width: auto;
 }
 .header .rhs-linklist ul li.search-ico a {
-  background: black url("../images/header_sprites.png") -52px -62px;
+  background: black;
   padding: 19px 24px;
   display: inline-block;
 }
@@ -6766,7 +6766,7 @@ body.search {
   border: solid 1px #e1e1e1;
 }
 .header .rhs-linklist ul li.menu-ico a {
-  background: url("../images/header_sprites.png") -111px -5px;
+  background: transparent;
   padding: 19px 16px;
   display: inline-block;
 }
@@ -6861,7 +6861,7 @@ section.postWrapper .lhs-post-links .completed-tick {
   height: 20px;
   width: 20px;
   display: inline-block;
-  background: url("../images/compleate-tick.png") no-repeat center;
+  background: transparent;
   float: right;
 }
 .lhs-myaccount .expand,
@@ -6935,7 +6935,7 @@ section.postWrapper .lhs-post-links p {
   color: #333333;
 }
 section.postWrapper .lhs-post-links p span.progress-info-ico {
-  background: url("../images/header_sprites.png") -10px -10px;
+  background: transparent;
   width: 36px;
   height: 36px;
   display: inline-block;
@@ -7057,7 +7057,7 @@ section.postWrapper .lhs-post-links ul li a:hover {
   font-weight: 300;
 }
 section.postWrapper .lhs-post-links ul li a span.post-link-ico {
-  background: url("../images/post_sprites.png");
+  background: transparent;
   height: 30px;
   width: 30px;
   display: inline-block;
@@ -7560,7 +7560,7 @@ section.listwrapper .filter .filter-container {
   position: relative;
 }
 section.listwrapper .filter .filter-container .search-filter {
-  background: black url("../images/header_sprites.png") no-repeat -48px -53px;
+  background: black;
   width: 0px;
   height: 0px;
   display: inline-block;
@@ -7923,7 +7923,7 @@ section.listwrapper .search-listing .premium-list-wrapper .slick-arrow {
   top: 43%;
   width: 55px;
   height: 55px;
-  background: #fff url("../images/sliderArrow_sprites.png") no-repeat center;
+  background: #fff;
   border-radius: 50%;
   box-shadow: 3px 3px 5px 0px rgba(51, 51, 51, 0.11);
   border: 0;
@@ -9542,7 +9542,7 @@ section.details-wrapper .lhs-details .property-type ul li span {
   right: -50px;
   top: 50%;
   border-radius: 0 5px 5px 0;
-  background: black url("../images/header_sprites.png") no-repeat -105px 0px;
+  background: black;
   box-shadow: 3px 1px 4px 0px rgba(51, 51, 51, 0.18);
   display: none;
 }
@@ -9714,7 +9714,7 @@ section.details-wrapper .rhs-details .nearby-essentials ul li.shopping {
   background-position: 1px -262px;
 }
 section.myaccount ul li a span.account-ico {
-  background: url("../images/myaccount_sprites.png") no-repeat;
+  background: transparent;
   height: 32px;
   width: 32px;
   display: inline-block;
@@ -9824,7 +9824,7 @@ section.myaccount .rhs-myaccount .profile-details h3 span {
 }
 section.myaccount .rhs-myaccount .profile-details h3 span.edit,
 .profile-edit-icon {
-  background: url("../images/myaccount_sprites.png") no-repeat -10px -208px;
+  background: transparent;
   display: inline-block;
   width: 24px;
   height: 24px;
@@ -9868,7 +9868,7 @@ section.myaccount .rhs-myaccount .profile-details .profile-contact ul li span {
   width: 21px;
   height: 21px;
   display: inline-block;
-  background: url("../images/myaccount_sprites.png") no-repeat;
+  background: transparent;
   vertical-align: bottom;
   margin-right: 7px;
 }
@@ -9899,33 +9899,32 @@ section.myaccount .rhs-myaccount .profile-count h5 {
   padding: 0;
 }
 section.myaccount .rhs-myaccount .profile-count h5 span {
-  background: #fff url("../images/myaccount_sprites.png") no-repeat bottom
-    center;
+  background: #fff;
   width: 34px;
   height: 34px;
   display: inline-block;
   vertical-align: top;
 }
 section.myaccount .rhs-myaccount .profile-count.property {
-  background: #fff url("../images/orange-wave.png") no-repeat bottom center;
+  background: linear-gradient(#fff 65%, #ffead7);
 }
 section.myaccount .rhs-myaccount .profile-count.property h5 span {
   background-position: -10px -64px;
 }
 section.myaccount .rhs-myaccount .profile-count.contact {
-  background: #fff url("../images/blue-wave.png") no-repeat bottom left;
+  background: linear-gradient(#fff 65%, #e1edff);
 }
 section.myaccount .rhs-myaccount .profile-count.contact h5 span {
   background-position: -10px -10px;
 }
 section.myaccount .rhs-myaccount .profile-count.saved {
-  background: #fff url("../images/purpile-wave.png") no-repeat bottom center;
+  background: linear-gradient(#fff 65%, #eee5fa);
 }
 section.myaccount .rhs-myaccount .profile-count.saved h5 span {
   background-position: -61px -10px;
 }
 section.myaccount .rhs-myaccount .profile-count.response {
-  background: #fff url("../images/green-wave.png") no-repeat bottom center;
+  background: linear-gradient(#fff 65%, #e2f1e2);
 }
 section.myaccount .rhs-myaccount .profile-count.response h5 span {
   background-position: -112px -10px;
@@ -10135,7 +10134,7 @@ section.myaccount .rhs-myaccount .myaccount-listing-link ul li a span {
   height: 26px;
   display: inline-block;
   vertical-align: bottom;
-  background: url("../images/myaccount_sprites.png") no-repeat -10px -115px;
+  background: transparent;
 }
 section.myaccount
   .rhs-myaccount
@@ -10234,7 +10233,7 @@ section.myaccount
   background: #fff url("../images/no-photo-blur.png") no-repeat center;
 }
 section.myaccount .rhs-myaccount .upload-block .tooltip-more {
-  background: url(../images/post_sprites.png) no-repeat -10px -60px;
+  background: transparent;
   height: 30px;
   width: 30px;
   position: absolute;
@@ -11166,7 +11165,7 @@ ul.list-aminities li.size:before {
   top: 33%;
   width: 55px;
   height: 55px;
-  background: #fff url("../images/sliderArrow_sprites.png") no-repeat center;
+  background: #fff;
   border-radius: 50%;
   box-shadow: 3px 3px 5px 0px rgba(51, 51, 51, 0.11);
   border: 0;
@@ -11877,7 +11876,7 @@ ul.list-aminities li.size:before {
     right: -48px;
     top: 50%;
     border-radius: 0 5px 5px 0;
-    background: #fff url("../images/header_sprites.png") no-repeat -105px 0px;
+    background: #fff;
     box-shadow: 3px 1px 4px 0px rgba(51, 51, 51, 0.18);
     border: solid 1px #e1e1e1;
   }
@@ -12739,7 +12738,7 @@ ul.list-aminities li.size:before {
   top: 40%;
   width: 55px;
   height: 55px;
-  background: #fff url("../images/sliderArrow_sprites.png") no-repeat center;
+  background: #fff;
   border-radius: 50%;
   box-shadow: 3px 3px 5px 0px rgba(51, 51, 51, 0.11);
   border: 0;
@@ -12914,7 +12913,7 @@ ul.list-aminities li.size:before {
   border-radius: 50%;
   border: 0;
   box-shadow: 1px 1px 2px 0 #467900;
-  background: #f1d33b url("../images/sliderArrow_sprites.png") no-repeat -50px 0px;
+  background: #f1d33b;
 }
 .modal-dialog.search-id .modal-content {
   box-shadow: none;
@@ -14335,7 +14334,7 @@ section.myaccount .rhs-myaccount .upload-block #choose-video-name {
   right: 10px;
   width: 50px;
   height: 50px;
-  background: #53ca47 url(../images/sliderArrow_sprites.png) no-repeat 1px -1px;
+  background: #53ca47;
   border-radius: 50%;
   box-shadow: 3px 3px 5px 0px rgba(51, 51, 51, 0.11);
   border: 0;
@@ -16576,7 +16575,7 @@ section.search-list-map .map-responsive .extra-nav a {
   height: 40px;
   width: 45px;
   display: inline-block;
-  background: #fff url("../images/sliderArrow_sprites.png") no-repeat;
+  background: #fff;
 }
 section.search-list-map .map-responsive .extra-nav a.map-prev {
   background-position: -4px -6px;
@@ -16839,7 +16838,7 @@ iframe[name="google_conversion_frame"] {
   outline-offset: -2px;
 }
 .checkbox input[type="checkbox"]:checked + label::after {
-  content: url(../images/tick-mark.png);
+  content: "✓";
   background-color: black;
 }
 .checkbox input[type="checkbox"]:disabled + label {
@@ -16916,7 +16915,7 @@ iframe[name="google_conversion_frame"] {
 .radio label::after {
   display: inline-block;
   position: absolute;
-  content: url(../images/tick-mark.png);
+  content: "✓";
   background-color: black;
   color: #fff;
   width: 19px;
@@ -17381,14 +17380,7 @@ input:focus {
  */
 @font-face {
   font-family: "FontAwesome";
-  src: url("../fonts/fa-webfont.eot");
-  src: url("../fonts/fa-webfont.eot?#iefix") format("embedded-opentype"),
-    url("../fonts/fa-webfont.woff2") format("woff2"),
-    url("../fonts/fa-webfont.woff") format("woff"),
-    url("../fonts/fa-webfont.ttf") format("truetype"),
-    url("../fonts/fa-webfont.svg?#fontawesomeregular") format("svg");
-  font-weight: normal;
-  font-style: normal;
+  src: url("../website/vendor/fontawesome/webfonts/fa-solid-900.woff2") format("woff2");
 }
 .fa {
   display: inline-block;
@@ -21758,4 +21750,8 @@ section.listwrapper
   border: 1px solid #b3b3b3;
   height: 600px;
   background-color: #c1c1c1;
+}
+section.postWrapper .lhs-post-links .completed-tick::before {
+  content: "✓";
+  color: #198754;
 }

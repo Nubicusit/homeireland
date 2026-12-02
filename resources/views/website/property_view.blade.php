@@ -204,7 +204,6 @@
     width: 110px;
   }
 </style>
-<script src="https://kit.fontawesome.com/29d1847fa7.js" crossorigin="anonymous"></script>
 <!--======================MAIN STARTS===================-->
 <main style="">
   
@@ -237,34 +236,27 @@
                         <!-- Right Side: Share Button -->
                         <div class="col-md-2 text-end">
     @php
-    $link = request()->fullUrl();
+    $link = rawurlencode(request()->url());
     $whatsAppLink = "https://wa.me/?text=" . $link;
     $facebookShare = "https://www.facebook.com/sharer/sharer.php?u=$link";
     $twitterShare = "https://twitter.com/intent/tweet?url=$link";
     $linkedinShare = "https://www.linkedin.com/sharing/share-offsite/?url=$link";
     @endphp
 
-    <!-- Share Button -->
-    <a type="button" id="shareButton" class="text-success h2">
-    <i class="fa-solid fa-share-nodes fa-2xl" style="color: #000000;"></i>
-    </a>
-    &nbsp;&nbsp;&nbsp;
-
-    <!-- Heart Button -->
-    <!-- <a type="button" class="text-success h2" id="heartButton">
-        <i class="fa-regular fa-heart fa-2xl" style="color: #ff0026;" id="heartIcon"></i>
-    </a> -->
+    <button type="button" class="btn btn-outline-dark" id="shareButton"
+        data-bs-toggle="modal" data-bs-target="#customModal" aria-label="Share this property">
+        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+    </button>
 </div>
 
-<!-- Custom Share Modal -->
-<div id="customModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h5>Share This Page</h5>
-            <span class="close">&times;</span>
-        </div>
-        
-        <div class="modal-body">
+<div id="customModal" class="modal fade" tabindex="-1" aria-labelledby="share-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="share-title">Share this property</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
             <ul class="list-unstyled">
                 <li>
                     <a class="d-flex align-items-center" href="{{ $facebookShare }}" target="_blank">
@@ -294,103 +286,10 @@
                     </a>
                 </li>
             </ul>
+            </div>
         </div>
     </div>
 </div>
-
-<!-- Custom JavaScript -->
-<script>
-    // Modal elements
-    const modal = document.getElementById('customModal');
-    const shareButton = document.getElementById('shareButton');
-    const closeButton = document.querySelector('.modal .close');
-
-    // Open the modal when share button is clicked
-    shareButton.addEventListener('click', function () {
-        modal.style.display = 'block';
-    });
-
-    // Close the modal when the close button (×) is clicked
-    closeButton.addEventListener('click', function () {
-        modal.style.display = 'none';
-    });
-
-    // Close the modal if the user clicks outside of it
-    window.addEventListener('click', function (event) {
-        if (event.target == modal) {
-            modal.style.display = 'none';
-        }
-    });
-
-    // Toggle Heart Icon
-    document.getElementById('heartButton').addEventListener('click', function () {
-        const heartIcon = document.getElementById('heartIcon');
-        if (heartIcon.classList.contains('fa-regular')) {
-            heartIcon.classList.remove('fa-regular');
-            heartIcon.classList.add('fa-solid');
-        } else {
-            heartIcon.classList.remove('fa-solid');
-            heartIcon.classList.add('fa-regular');
-        }
-    });
-</script>
-
-<!-- Custom CSS -->
-<style>
-    /* Modal background */
-    .modal {
-        display: none; /* Hidden by default */
-        position: fixed;
-        z-index: 1;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        overflow: auto;
-        background-color: rgba(0, 0, 0, 0.4); /* Black background with opacity */
-        padding-top: 60px;
-    }
-
-    /* Modal content */
-    .modal-content {
-        background-color: #fefefe;
-        margin: 5% auto;
-        padding: 20px;
-        border: 1px solid #888;
-        width: 80%;
-        max-width: 500px;
-        border-radius: 10px;
-    }
-
-    /* Modal header */
-    .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    /* Close button */
-    .close {
-        color: #aaa;
-        font-size: 28px;
-        font-weight: bold;
-        text-align: right
-        cursor: pointer;
-        display: none;
-    }
-
-    .close:hover,
-    .close:focus {
-        color: black;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    /* Body of the modal */
-    .modal-body {
-        padding: 10px 0;
-    }
-</style>
 
                     </div>
                 </div>
@@ -401,17 +300,7 @@
 
 
 
-<script>
-    document.addEventListener('scroll', function () {
-        const dropdownMenu = document.querySelector('.dropdown-menu');
-        if (dropdownMenu && dropdownMenu.classList.contains('show')) {
-            const dropdown = bootstrap.Dropdown.getInstance(document.getElementById('shareButton'));
-            if (dropdown) {
-                dropdown.hide(); 
-            }
-        }
-    });
-</script>
+
 
     </div>
           <center>
@@ -450,8 +339,6 @@
 
        @if(count($topads)>0)
  <topadd>
-       <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-  <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
   <div class="row">
     <div class="col-md-12">
       <div class="carousel slide1 multi-item-carousel" id="theCarousel">
@@ -787,8 +674,9 @@
           </div>
           @endif
           <h2 class="text-center text-white mb-4"><b>Contact Advertiser</b></h2>
-          <form action="{{url('enquiry_submit')}}">
-            <input type="hidden" name="id" value="{{$property->id}}">
+          <form method="POST" action="{{ route('property_enquiries') }}">
+            @csrf
+            <input type="hidden" name="property_id" value="{{$property->id}}">
             <input type="hidden" name="enquiry_flag" value="{{$data['enquiry_flag']}}">
             <div class="form-group1">
               <label for="name">Name</label>
@@ -978,7 +866,17 @@
           </div>
           <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 contactcmpny" style="margin-left:0%">
             <!--<div id="googleMap" style="width:100%;height:400px;"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d9771.735185299985!2d-7.0987388375991785!3d52.244586140271515!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4842c6b787796c5f%3A0xeee7f076ec279cd3!2sFarranshoneen%2C%20Waterford%2C%20X91%20C9F3%2C%20Ireland!5e0!3m2!1sen!2sin!4v1734765374263!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>-->
-            <div id="map" style="width: 100%; height: 400px;"></div>
+            @if ($property->location_disp_flag == 0)
+                @php
+                    $mapAddress = $property->eir_code ?: implode(', ', array_filter([$property->street, $property->town, $property->city, $property->county]));
+                @endphp
+                @if ($mapAddress !== '')
+                    <a class="btn btn-outline-dark" target="_blank" rel="noopener"
+                        href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($mapAddress) }}">
+                        View on Google Maps
+                    </a>
+                @endif
+            @endif
           </div>
         </div>
       </div>
@@ -1044,8 +942,9 @@ $secondPart = trim($parts[1]);
           </div>
           @endif
           <h2 class="text-center text-white mb-4"><b>Contact Advatisor</b></h2>
-          <form action="{{url('enquiry_submit')}}">
-            <input type="hidden" name="id" value="{{$property->id}}">
+          <form method="POST" action="{{ route('property_enquiries') }}">
+            @csrf
+            <input type="hidden" name="property_id" value="{{$property->id}}">
             <input type="hidden" name="enquiry_flag" value="{{$data['enquiry_flag']}}">
             <div class="form-group1">
               <label for="name">Name</label>
@@ -1077,8 +976,6 @@ $secondPart = trim($parts[1]);
 <!--=========================BOTTOM ADD==============================-->
 @if(count($bottomads)>0)
  <bottomadd>
-       <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/2.2.2/jquery.min.js"></script>
-  <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
 
   <div class="row">
     <div class="col-md-12">
@@ -1331,86 +1228,5 @@ $secondPart = trim($parts[1]);
      </section><br>
       <!--========================SIMILAR PROPERTIES ENDS==================-->  
     @endif 
- <script>
-            // Instantiate the Bootstrap carousel
-$('.multi-item-carousel').carousel({
-  interval: 2000
-});
-
-// for every slide in carousel, copy the next slide's item in the slide.
-// Do the same for the next, next item.
-$('.multi-item-carousel .item').each(function(){
-  var next = $(this).next();
-  if (!next.length) {
-    next = $(this).siblings(':first');
-  }
-  next.children(':first-child').clone().appendTo($(this));
   
-  if (next.next().length>0) {
-    next.next().children(':first-child').clone().appendTo($(this));
-  } else {
-  	$(this).siblings(':first').children(':first-child').clone().appendTo($(this));
-  }
-});
-        </script> 
-      <script>
-    const eirCode = document.getElementById('eir_code').innerText;
-    console.log("EIR Code: ", eirCode);
-
-    const apiKey = 'a8e5314f766b447eba78fec07d47ffba'; // Replace with your OpenCage API key
-
-    function fetchCoordinates(eirCode) {
-        $.ajax({
-            url: `https://api.opencagedata.com/geocode/v1/json`,
-            method: 'GET',
-            data: {
-                key: apiKey,
-                q: eirCode,
-                language: 'en',
-                no_annotations: 1
-            },
-            success: function(response) {
-                console.log("API Response: ", response);
-
-                if (response.results && response.results.length > 0) {
-                    const coordinates = response.results[0].geometry;
-                    const latitude = coordinates.lat;
-                    const longitude = coordinates.lng;
-                    console.log("Latitude: ", latitude);
-                    console.log("Longitude: ", longitude);
-
-                    initMap(latitude, longitude);
-                } else {
-                    console.error('No location found for this EIR Code.');
-                    alert('Location not found for the given EIR code.');
-                }
-            },
-            error: function(jqXHR, textStatus, errorThrown) {
-                console.error('Error fetching coordinates:', textStatus, errorThrown);
-                alert('Error fetching coordinates.');
-            }
-        });
-    }
-
-    function initMap(lat, lng) {
-        const mapOptions = {
-            center: { lat: lat, lng: lng },
-            zoom: 15
-        };
-
-        const map = new google.maps.Map(document.getElementById('map'), mapOptions);
-
-        new google.maps.Marker({
-            position: { lat: lat, lng: lng },
-            map: map
-        });
-    }
-
-    fetchCoordinates(eirCode);
-
-</script>
-
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB5EyDf2McFFDr1JNdvOM23mY0kPvyzEN0&callback=initMap" async defer></script>
-
-<!--=========================BOTTOM ADD ENDS==========================-->
 @endsection

@@ -108,7 +108,7 @@
                         <div class="form-group mt-3">
                             <label class="label-size">Phone Number<span style="color:red">*</span></label>
                             <div style="display:flex">
-                            <input type="tel" id="phoneNumberInput" placeholder="+353" size="2" name="code" style="border: 1px solid rgb(221, 221, 221);" 
+                            <input type="tel" id="phone-country-code" placeholder="+353" size="2" name="code" style="border: 1px solid rgb(221, 221, 221);"
                             value="+353" required>
                                 <input placeholder="Enter Your Number" id="phone" type="tel" class="form-control @error('phone') is-invalid @enderror" name="phone" 
                                 value="{{ old('phone') }}" required autocomplete="email">
@@ -122,7 +122,7 @@
                             <div class="form-group mt-3">
                             <label class="label-size">Whats app Number</label>
                             <div style="display:flex">
-                            <input type="tel" id="phoneNumberInput" placeholder="+353" size="2" 
+                            <input type="tel" id="whatsapp-country-code" placeholder="+353" size="2"
                             name="codew" style="border: 1px solid rgb(221, 221, 221);" value="+353" >
                                 <input placeholder="Enter Your Number" id="whatsapp" type="tel" class="form-control @error('phone') is-invalid @enderror" name="whatsapp" 
                                 value="{{ old('whatsapp') }}"  autocomplete="whatsapp">
