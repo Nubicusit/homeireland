@@ -1,0 +1,69 @@
+# HomeIreland
+
+HomeIreland is a Laravel 10 application for browsing property, vehicles, and parking listings. It includes enquiry forms, listing management, an admin dashboard, and checkout. The frontend uses Blade, Bootstrap, and Vite.
+
+## Recent changes
+
+| Area | Changes |
+| --- | --- |
+| Frontend | Fixed mobile menus, keyboard dismissal, the property share dialog, and the advertisement carousel. Site and panel pages load key scripts, icons, and fonts from local assets. |
+| Search and listings | Property filters persist through pagination, and browsing all listings clears the previous category. Vehicle make, model, and year filters work independently, and result cards open the matching listing. Parking search and detail pages work with the migrated database schema. |
+| Forms and dashboards | Property enquiries retain the listing ID. Vehicle enquiries go through the site enquiry form and include the vehicle listing ID. Fixed empty-state and missing-asset errors in the user and admin panels. |
+| Accounts and access | Fixed registration role validation, email verification, and password resets. Added admin route and listing ownership checks, corrected broken route definitions, and handled older MariaDB table names. |
+| Checkout | Calculates totals from the selected listing or plan, verifies payment status and amount before fulfillment, and generates PDF receipts. Repeated confirmations reuse the existing fulfillment and receipt. |
+| Developer alerts | Added optional Gmail alerts for reported Laravel errors and HTTP 5xx responses. |
+
+The implementation is in the [backend reliability branch](https://github.com/Nubicusit/homeireland/tree/fix/backend-reliability).
+
+## Development in Codex Cloud
+
+The prepared environment uses PHP 8.4, Composer 2, Node.js, and a local SQLite database. From the existing checkout, add the prepared PHP runtime to your path and start Laravel.
+
+```bash
+cd /workspace/homeireland
+export PATH="/workspace/.homeireland-setup/bin:$PATH"
+APP_ENV=cloud php artisan migrate --force --no-interaction
+APP_ENV=cloud php artisan serve --host=127.0.0.1 --port=3000 --tries=1 --no-reload
+```
+
+For frontend development, start Vite in a separate shell.
+
+```bash
+/workspace/.homeireland-setup/bin/homeireland-vite
+```
+
+To rebuild the frontend assets in the prepared Linux environment, run this from the repository root. The override selects the prepared Linux esbuild binary.
+
+```bash
+ESBUILD_BINARY_PATH=/workspace/.homeireland-setup/frontend/node_modules/@esbuild/linux-x64/bin/esbuild \
+  node node_modules/vite/bin/vite.js build
+```
+
+For other environments, use the Composer and npm lockfiles to prepare platform-compatible dependencies. Configure Laravel with your own environment settings, generate a local application key, and run `php artisan migrate` against a development database. Use [.env.example](.env.example) as a template for configuration keys. The checkout includes dependency directories, so use a separate staging directory for `npm ci` when preserving the tracked checkout.
+
+## Developer error emails
+
+Alerts are disabled by default. Enable them in the deployment environment with the following settings.
+
+| Variable | Purpose |
+| --- | --- |
+| `ERROR_ALERTS_ENABLED` | Set to `true` to send alerts. |
+| `ERROR_ALERTS_TO` | Recipient. Defaults to `alan.nubicus@gmail.com`. |
+| `ERROR_ALERTS_SMTP_USERNAME` | Gmail sender account. Defaults to `alan.nubicus@gmail.com`. |
+| `ERROR_ALERTS_SMTP_PASSWORD` | Gmail app password. Set it in the deployment's secret settings. |
+
+The dedicated Gmail mailer uses TLS on port 465. Alerts contain the exception, sanitized message, source file and line, route URL template, timestamp, and stack trace. Repeated occurrences of the same error are suppressed for five minutes. The mailer omits query strings, request headers, and stack trace arguments.
+
+Refresh Laravel's configuration cache after updating deployment settings. Keep deployment credentials in secret settings.
+
+## Verification
+
+From the repository root, with PHP on your path, run the test suite.
+
+```bash
+php vendor/bin/phpunit --do-not-cache-result
+```
+
+The latest review passed 54 tests, the Vite build, and 44 Chromium page checks across public and signed-in pages. Interactive checks covered mobile menus, vehicle search, property pagination and sharing, parking details, the advertisement carousel, and enquiry submissions. Database smoke checks covered SQLite and MariaDB.
+
+PayPal and Revolut were verified with mocked provider responses. Live payment, SMTP, and third-party services require a configured deployment for end-to-end verification.
