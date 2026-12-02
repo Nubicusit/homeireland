@@ -45,6 +45,16 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
+        'developer_alerts' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtps',
+            'host' => 'smtp.gmail.com',
+            'port' => 465,
+            'username' => env('ERROR_ALERTS_SMTP_USERNAME', 'alan.nubicus@gmail.com'),
+            'password' => env('ERROR_ALERTS_SMTP_PASSWORD'),
+            'timeout' => 5,
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],
