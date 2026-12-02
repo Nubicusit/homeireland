@@ -319,14 +319,15 @@ Route::prefix('website')->group(function () {
 
 });
 Route::get('/success', [CheckoutController::class, 'success'])->name('success');
-Route::get('/checkout/{ad}', [CheckoutController::class, 'checkout'])->name('checkout');
+Route::get('/checkout/{ad}', [CheckoutController::class, 'checkout'])->middleware('auth')->name('checkout');
 Route::get('/propertysubscribe/{propertyid}', [CheckoutController::class, 'propertysubscribe'])->name('propertysubscribe');
 Route::post('/webhook', [CheckoutController::class, 'handleWebhook']);
 Route::get('/payment-success', [CheckoutController::class, 'paymentSuccess'])->name('checkout.payment.success');
-Route::post('/checkout',[CheckoutController::class,'payments'])->name('payments');
+Route::post('/checkout',[Payment::class, 'confirmPayment'])->middleware('auth')->name('payments');
 Route::post('/confirm-payment',[Payment::class,'confirmPayment'])->middleware('auth');
-Route::post('/payment-webhook',[Payment::class,'paymentWebhook']);
+Route::post('/payment-webhook',[Payment::class, 'paymentWebhook'])->middleware('throttle:60,1');
 Route::get('/success-payment', [Payment::class, 'paymentSuccess'])->middleware('auth')->name('payment.success');
+Route::get('/payments/receipt/{order}', [Payment::class, 'receipt'])->middleware('auth')->whereNumber('order')->name('payment.receipt');
 Route::get('/failed-payment', [Payment::class, 'paymentFailed'])->middleware('auth')->name('payment.Failed');
 Route::get('/cancel-payment', [Payment::class, 'paymentCalcel'])->middleware('auth')->name('payment.Cancel');
 Route::redirect('/helpcenter', '/services');

@@ -8,7 +8,9 @@ use App\Models\Order;
 use App\Models\User;
 use App\Services\RevolutService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\LocalDatabaseTestCase;
 
 class BackendReliabilityTest extends LocalDatabaseTestCase
@@ -107,23 +109,86 @@ class BackendReliabilityTest extends LocalDatabaseTestCase
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 0]);
     }
 
-    public function test_paypal_uses_the_checkout_total_and_only_captures_the_session_order(): void
+    public function test_revolut_completion_grants_the_paid_slots_once(): void
+    {
+        $publicPath = sys_get_temp_dir() . '/homeireland-payment-' . Str::uuid();
+        $this->app->usePublicPath($publicPath);
+        $revolut = $this->mock(RevolutService::class);
+        $revolut->shouldReceive('createOrder')->with(12.3, 'EUR')->once()
+            ->andReturn(['id' => 'revolut-order-id', 'token' => 'payment-token']);
+        $revolut->shouldReceive('getOrderData')->with('revolut-order-id')->once()
+            ->andReturn(['state' => 'completed', 'currency' => 'EUR', 'amount' => 1230]);
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->withSession([
+            'category' => 'slot', 'category_id' => 3, 'amount' => 10, 'vat' => 23, 'duration' => 7,
+        ]);
+
+        try {
+            $this->postJson('/confirm-payment', ['price' => '1.00'])
+                ->assertOk()->assertJsonPath('token', 'payment-token');
+
+            $event = ['event' => 'ORDER_COMPLETED', 'order_id' => 'revolut-order-id'];
+            $this->postJson('/payment-webhook', $event)->assertNoContent();
+            $this->postJson('/payment-webhook', $event)->assertNoContent();
+
+            $order = Order::where('order_id', 'revolut-order-id')->firstOrFail();
+            $this->assertDatabaseHas('purchased_slot', [
+                'user_id' => $user->id, 'slot_number' => 5, 'payment_status' => 1, 'invoice' => $order->invoice,
+            ]);
+            $this->assertDatabaseCount('purchased_slot', 1);
+            $this->assertFileExists($publicPath . '/uploads/PDF/' . $order->invoice);
+            $this->get('/success-payment')->assertRedirect(route('payment.receipt', ['order' => $order->id]));
+        } finally {
+            File::deleteDirectory($publicPath);
+        }
+    }
+
+    public function test_paypal_uses_the_checkout_total_and_fulfils_a_verified_capture_once(): void
     {
         config(['services.paypal.client_id' => 'test-client', 'services.paypal.secret' => 'test-secret']);
+        $publicPath = sys_get_temp_dir() . '/homeireland-payment-' . Str::uuid();
+        $this->app->usePublicPath($publicPath);
 
         Http::preventStrayRequests();
         Http::fake([
             'https://api-m.sandbox.paypal.com/v1/oauth2/token' => Http::response(['access_token' => 'test-token']),
             'https://api-m.sandbox.paypal.com/v2/checkout/orders' => Http::response(['id' => 'TESTORDER'], 201),
-            'https://api-m.sandbox.paypal.com/v2/checkout/orders/TESTORDER/capture' => Http::response(['status' => 'COMPLETED']),
+            'https://api-m.sandbox.paypal.com/v2/checkout/orders/TESTORDER/capture' => Http::sequence()
+                ->push(['status' => 'COMPLETED', 'purchase_units' => [['payments' => ['captures' => [[
+                    'status' => 'COMPLETED', 'amount' => ['currency_code' => 'EUR', 'value' => '1.00'],
+                ]]]]]])
+                ->push(['status' => 'COMPLETED', 'purchase_units' => [['payments' => ['captures' => [[
+                    'status' => 'COMPLETED', 'amount' => ['currency_code' => 'EUR', 'value' => '12.30'],
+                ]]]]]]),
         ]);
 
-        $this->actingAs(User::factory()->create())->withSession(['amount' => 10, 'vat' => 23]);
-        $this->postJson('/create-order', ['amount' => '1.00'])->assertCreated()->assertJsonPath('id', 'TESTORDER');
-        $this->postJson('/capture-order', ['paymentId' => 'ANOTHERORDER'])->assertNotFound();
-        $this->postJson('/capture-order', ['paymentId' => 'TESTORDER'])->assertOk()->assertJsonPath('success', true);
+        $customer = User::factory()->create();
+        $listingId = DB::table('properties')->insertGetId(['user_id' => $customer->id, 'main_cat' => 1]);
+        $this->actingAs($customer)->withSession([
+            'category' => 'property', 'category_id' => $listingId, 'amount' => 10, 'vat' => 23, 'duration' => 7,
+        ]);
 
-        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v2/checkout/orders')
-            && $request['purchase_units'][0]['amount']['value'] === '12.30');
+        try {
+            $this->postJson('/create-order', ['amount' => '1.00'])->assertCreated()->assertJsonPath('id', 'TESTORDER');
+            $this->postJson('/capture-order', ['paymentId' => 'ANOTHERORDER'])->assertNotFound();
+            $this->postJson('/capture-order', ['paymentId' => 'TESTORDER'])->assertConflict();
+            $this->assertDatabaseHas('properties', ['id' => $listingId, 'payment_status' => 0]);
+
+            $response = $this->postJson('/capture-order', ['paymentId' => 'TESTORDER'])->assertOk()->assertJsonPath('success', true);
+            $receipt = $response->json('receipt_url');
+            $this->postJson('/capture-order', ['paymentId' => 'TESTORDER'])->assertOk()->assertJsonPath('receipt_url', $receipt);
+
+            $order = Order::where('order_id', 'TESTORDER')->firstOrFail();
+            $this->assertDatabaseHas('properties', ['id' => $listingId, 'payment_status' => 1, 'invoice' => $order->invoice]);
+            $this->assertDatabaseHas('customers', ['order_id' => $order->id, 'payment_status' => 1]);
+            $this->assertFileExists($publicPath . '/uploads/PDF/' . $order->invoice);
+            $this->get($receipt)->assertOk()->assertSee('Payment Success');
+
+            Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v2/checkout/orders')
+                && $request['purchase_units'][0]['amount']['value'] === '12.30');
+        } finally {
+            File::deleteDirectory($publicPath);
+        }
     }
 }

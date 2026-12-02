@@ -206,7 +206,7 @@ $vat=Session::get('vat');
     </div>
   </div>
 </section>
-<script src="https://www.paypal.com/sdk/js?client-id={{ env('PAYPAL_CLIENT_ID') }}&currency=EUR"></script>
+<script src="https://www.paypal.com/sdk/js?client-id={{ config('services.paypal.client_id') }}&currency=EUR"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     paypal.Buttons({
@@ -240,7 +240,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .then(details => {
                 if (details.success) {
                     alert("✅ Payment completed successfully!");
-                    window.location.href = "/success-payment";
+                    window.location.href = details.receipt_url;
                 } else {
                     alert("⚠️ Payment not successful.");
                 }

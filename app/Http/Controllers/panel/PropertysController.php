@@ -113,125 +113,69 @@ class PropertysController extends Controller
         //   echo"<pre>";print_r(count($ads));exit;
         return view('panel.property.ad_plan', compact('ads'));
     }
-    public function contact1()
+    public function contact1(Request $request)
     {
-        $user_id = Auth::user()->id;
-        $user = User::find($user_id);
-
-        if (Session::get('ad_id') != "") {
-            // echo"hi";exit;
-            $ad_id = Session::get('ad_id');
-            $ads = Ads::find($ad_id);
-            $Advertisement_id = $ads->ad_id;
-            $Advertisemtnt = DB::table(Adverisement::tableName())->where('id', $Advertisement_id)->first();
-            $vat = Vat::where('status', 1)->orderBy('created_at', 'desc')->first();
-            Session::put('category', 'ads');
-            Session::put('category_id', $ad_id);
-            Session::put('amount', $Advertisemtnt->price);
-            Session::put('duration', $Advertisemtnt->duration);
-            Session::put('vat', $vat->vat);
-            if (Session::get('amount') != "") {
-                return view('panel.property.contact', compact('user'));
-            }
-
-        } else {
+        $adId = $request->session()->get('ad_id');
+        if (!$adId) {
             return redirect()->route('home');
         }
+
+        $user = $request->user();
+        $ad = Ads::where('user_id', $user->id)->findOrFail($adId);
+        $plan = Adverisement::findOrFail($ad->ad_id);
+        $request->session()->put([
+            'category' => 'ads',
+            'category_id' => $ad->id,
+            'amount' => $plan->price,
+            'duration' => $plan->duration,
+            'vat' => Vat::where('status', 1)->latest()->value('vat') ?? 0,
+        ]);
+
+        return view('panel.property.contact', compact('user'));
     }
-    public function contact()
+
+    public function contact(Request $request)
     {
-        //  print_r(Session::get('a_id'));exit;
-        // echo"hi";exit;
-        $user_id = Auth::user()->id;
-        $user = User::find($user_id);
-        // echo Session::get('ad_id');exit;
-        if (Session::get('a_id') != null && Session::get('a_id') != "") {
-            Session::forget('main_cat');
-            Session::forget('property_id');
-            // echo"hiaut";exit;
-            $id = Session::get('a_id');
-            $data = Automobiles::find($id);
-            $data->subcription_type = $data->subcription_type;
-            ;
-            // echo $data;
-            $save = $data->save();
-            $PropertySubscription = PropertySubscription::find($data->subcription_type);
-            if ($save) {
-                Session::put('category', 'automobiles');
-                Session::put('category_id', $id);
-                Session::put('amount', $PropertySubscription->Price);
-                Session::put('duration', $PropertySubscription->duration);
-                if (Session::get('amount') != "") {
-                    return view('panel.property.contact', compact('user'));
-                } else {
-                    return redirect()->route('home');
-                }
-            }
-        } elseif (Session::get('property_id') != "") {
+        $user = $request->user();
+        $session = $request->session();
 
-            Session::forget('a_id');
-
-            // Session::forget('a_id');
-            //  echo"hiprop";exit;
-            $property_id = Session::get('property_id');
-            $data = Property::find($property_id);
-            $slot = $data->subcription_type;
-            if (Session::get('main_cat') == 8) {
-                $data->subcription_type = 6;
-                $PropertySubscription = PropertySubscription::find(6);
-                $PropertySubscription = PropertySubscription::find($data->subcription_type);
-                if ($PropertySubscription->payment_mode == 0) {
-                    return redirect()->route('home');
-                }
-            } elseif (Session::get('main_cat') == 9 || Session::get('main_cat') == 10 || Session::get('main_cat') == 11 || Session::get('main_cat') == 12) {
-                //   $data->subcription_type=10; 
-                $PropertySubscription = PropertySubscription::find(7);
-                $PropertySubscription = PropertySubscription::find($data->subcription_type);
-                if ($PropertySubscription->payment_mode == 0) {
-                    return redirect()->route('home');
-                }
-                // else {
-                //   return view('panel.property.contact', compact('user'));
-                // }
-            } else {
-                $data->subcription_type = $slot;
-                $PropertySubscription = PropertySubscription::find($slot);
-                $PropertySubscription = PropertySubscription::find($data->subcription_type);
-                if ($PropertySubscription->payment_mode == 0) {
-                    return redirect()->route('home');
-                }
-            }
-            $save = $data->save();
-            if ($save) {
-                Session::put('category', 'property');
-                Session::put('category_id', $property_id);
-                Session::put('amount', $PropertySubscription->Price);
-                Session::put('duration', $PropertySubscription->duration);
-                if (Session::get('amount') != "") {
-                    return view('panel.property.contact', compact('user'));
-                } else {
-                    return redirect()->route('home');
-                }
-            }
-        } elseif (isset($_GET['slot'])) {
-            // echo"slot";exit;
-            $PropertySubscription = PropertySubscription::find($_GET['slot']);
-            Session::put('duration', $PropertySubscription->duration);
-            Session::put('category', 'slot');
-            Session::put('category_id', $_GET['slot']);
-            // echo"<pre>";print_r(Session::get('category_id'));exit;
-            Session::put('amount', $PropertySubscription->Price);
-            if (Session::get('amount') != "") {
-                return view('panel.property.contact', compact('user'));
-            } else {
+        if ($id = $session->get('a_id')) {
+            $listing = Automobiles::findOrFail($id);
+            $this->authorize('update', $listing);
+            $category = 'automobiles';
+            $plan = PropertySubscription::findOrFail($listing->subcription_type);
+            $session->forget(['main_cat', 'property_id']);
+        } elseif ($id = $session->get('property_id')) {
+            $listing = Property::findOrFail($id);
+            $this->authorize('update', $listing);
+            $category = 'property';
+            $plan = PropertySubscription::findOrFail($listing->main_cat == 8 ? 6 : $listing->subcription_type);
+            if (!(int) $plan->payment_mode) {
                 return redirect()->route('home');
             }
+            if ($listing->main_cat == 8) {
+                $listing->subcription_type = $plan->id;
+                $listing->save();
+            }
+        } elseif ($request->filled('slot')) {
+            $id = $request->validate(['slot' => ['required', 'integer', 'in:3,4,5']])['slot'];
+            $category = 'slot';
+            $plan = PropertySubscription::findOrFail($id);
         } else {
             return redirect()->route('home');
         }
 
+        $session->put([
+            'category' => $category,
+            'category_id' => $id,
+            'amount' => $plan->Price,
+            'duration' => $plan->duration,
+            'vat' => Vat::where('status', 1)->latest()->value('vat') ?? 0,
+        ]);
 
+        return view('panel.property.contact', compact('user'));
     }
+
     public function plan()
     {
         $property_id = Session::get('property_id');

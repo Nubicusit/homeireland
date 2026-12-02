@@ -14,10 +14,10 @@ class RevolutService
 
     public function __construct()
     {
-        // $this->apiUrl = 'https://merchant.revolut.com/api';
-        $this->apiKey = env('REVOLUT_API_SECRET'); 
-        $this->apiUrl = 'https://sandbox-merchant.revolut.com/api';
-        // $this->apiUrl = 'https://b2b.revolut.com/merchant/api';
+        $this->apiKey = config('services.revolut.api_key');
+        $this->apiUrl = config('services.revolut.mode') === 'live'
+            ? 'https://merchant.revolut.com/api'
+            : 'https://sandbox-merchant.revolut.com/api';
     }
     public function retrieveAllCustomers(){
         $client = new Client();
@@ -61,8 +61,7 @@ class RevolutService
     public function createOrder($amount,$currency){
         
         $client = new Client();
-        $amount=trim($amount*100);
-        $amount=(int)$amount;
+        $amount = (int) round($amount * 100);
         $response = $client->post($this->apiUrl . '/orders', [
             'headers' => [
                 'Authorization' => 'Bearer ' . $this->apiKey,
@@ -71,7 +70,7 @@ class RevolutService
             ],
             'json' => [
                 'amount' =>$amount,
-                'currency' => 'EUR',
+                'currency' => $currency,
                 // 'customer_id'=>1,
             ],
         ]);
