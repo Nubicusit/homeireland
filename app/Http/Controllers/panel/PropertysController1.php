@@ -15,7 +15,7 @@ use App\Models\User;
 use App\Models\Ads;
 use App\Models\Common;
 use App\Models\Purchased_slot;
-use App\Models\Advertisement;
+use App\Models\Adverisement;
 use App\Models\PropertySubscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -136,7 +136,7 @@ class PropertysController extends Controller
             $ad_id=Session::get('ad_id');
             $ads=Ads::find($ad_id); 
             $Advertisement_id=$ads->ad_id;
-            $Advertisemtnt=DB::table('Adverisement')->where('id',$Advertisement_id)->first();
+            $Advertisemtnt=DB::table(Adverisement::tableName())->where('id',$Advertisement_id)->first();
             $vat=Vat::where('status',1)->orderBy('created_at', 'desc')->first();
                 Session::put('category','ads');
                 Session::put('category_id',$ad_id);
@@ -1008,24 +1008,24 @@ public function media_store(Request $request)
     public function add_ad()
     {
         
-        $Advertisement1=DB::table('Adverisement')->where('status',1)->get();
+        $Advertisement1=DB::table(Adverisement::tableName())->where('status',1)->get();
         
           if(isset($_GET['page_name'])&&$_GET['page_name']!="all")
           {
-              $Advertisement=DB::table('Adverisement')
+              $Advertisement=DB::table(Adverisement::tableName())
               ->where('page_name',$_GET['page_name'])
               ->where('status',1)
              ->Paginate(100);
           }
           elseif(isset($_GET['page_name'])&&$_GET['page_name']=="all")
           {
-              $Advertisement=DB::table('Adverisement')
+              $Advertisement=DB::table(Adverisement::tableName())
               ->where('status',1)
               ->Paginate(20);
           }
           else
           {
-               $Advertisement=DB::table('Adverisement')->where('status',1)->Paginate(20);
+               $Advertisement=DB::table(Adverisement::tableName())->where('status',1)->Paginate(20);
           }
          return view('panel.Advertisements.Advertisement',compact('Advertisement','Advertisement1'));
     }
@@ -1041,14 +1041,14 @@ public function media_store(Request $request)
     }
   public function display_ads()
     {
-         $Advertisement1=DB::table('Adverisement')->where('status',1)->get();
+         $Advertisement1=DB::table(Adverisement::tableName())->where('status',1)->get();
         
           if(isset($_GET['page_name'])&&$_GET['page_name']!="all")
           {
              
                $Advertisement=DB::table('ads')
                ->select('*','ads.id as id','ads.status as status')
-               ->join('Adverisement', 'ads.ad_id', '=', 'Adverisement.id')
+               ->join(Adverisement::tableName() . ' as advertisement', 'ads.ad_id', '=', 'advertisement.id')
                ->where('page_name',$_GET['page_name'])
                ->where('user_id',auth::user()->id)
                ->Paginate(20);
@@ -1057,7 +1057,7 @@ public function media_store(Request $request)
           {
                $Advertisement=DB::table('ads')
                ->select('*','ads.id as id','ads.status as status','ads.payment_status as payment_status')
-               ->join('Adverisement', 'ads.ad_id', '=', 'Adverisement.id')
+               ->join(Adverisement::tableName() . ' as advertisement', 'ads.ad_id', '=', 'advertisement.id')
                 ->where('user_id',auth::user()->id)
                ->Paginate(20);
           }

@@ -14,7 +14,8 @@
                         </div>
                     @endif
 
-                    <form method="GET" action="/reset_password">
+                    <form method="POST" action="{{ route('password.email') }}">
+                        @csrf
                       
 
                         <div class="row mb-3">

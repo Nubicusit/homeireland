@@ -2,63 +2,99 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
+use App\Services\CheckoutService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
 class PayPalController extends Controller
 {
-    private $baseUrl;
-    private $clientId;
-    private $secret;
+    private string $baseUrl;
 
-    public function __construct()
+    public function __construct(private CheckoutService $checkout)
     {
-        $this->baseUrl = config('app.paypal_mode') === 'live'
+        $this->baseUrl = config('services.paypal.mode') === 'live'
             ? 'https://api-m.paypal.com'
             : 'https://api-m.sandbox.paypal.com';
-
-        $this->clientId = env('PAYPAL_CLIENT_ID');
-        $this->secret = env('PAYPAL_SECRET');
     }
 
-    private function getAccessToken()
+    private function getAccessToken(): string
     {
-        $response = Http::withoutVerifying()->asForm()->withBasicAuth($this->clientId, $this->secret)
-            ->post("{$this->baseUrl}/v1/oauth2/token", [
-                'grant_type' => 'client_credentials'
-            ]);
+        $clientId = config('services.paypal.client_id');
+        $secret = config('services.paypal.secret');
+        abort_unless(filled($clientId) && filled($secret), 503, 'PayPal is not configured.');
 
-        return $response->json()['access_token'] ?? null;
+        $response = Http::asForm()->withBasicAuth($clientId, $secret)
+            ->post("{$this->baseUrl}/v1/oauth2/token", ['grant_type' => 'client_credentials']);
+
+        $token = $response->json('access_token');
+        abort_unless($response->successful() && is_string($token) && $token !== '', 502, 'PayPal authorization failed.');
+
+        return $token;
     }
 
     public function createOrder(Request $request)
     {
-        $accessToken = $this->getAccessToken();
+        $quote = $this->checkout->quote($request->session(), $request->user());
+        $response = Http::withToken($this->getAccessToken())->post("{$this->baseUrl}/v2/checkout/orders", [
+            'intent' => 'CAPTURE',
+            'purchase_units' => [[
+                'amount' => [
+                    'currency_code' => $quote['currency'],
+                    'value' => number_format($quote['amount'], 2, '.', ''),
+                ],
+            ]],
+        ]);
 
-        $response = Http::withoutVerifying()->withToken($accessToken)
-            ->post("{$this->baseUrl}/v2/checkout/orders", [
-                'intent' => 'CAPTURE',
-                'purchase_units' => [[
-                    'amount' => [
-                        'currency_code' => 'EUR',
-                        'value' => $request->amount ?? '10.00'
-                    ]
-                ]]
+        $orderId = $response->json('id');
+        if ($response->successful() && is_string($orderId)) {
+            $this->checkout->recordOrder($request->user(), $quote, [
+                'order_id' => $orderId,
+                'token' => '',
+                'type' => 'paypal',
+                'state' => 'CREATED',
             ]);
+        }
 
-        return response()->json($response->json());
+        return response()->json($response->json(), $response->status());
     }
 
     public function captureOrder(Request $request)
-    
     {
-        $accessToken = $this->getAccessToken();
+        $orderId = $request->validate(['paymentId' => ['required', 'alpha_num', 'max:36']])['paymentId'];
+        $order = Order::where('order_id', $orderId)->where('customer_id', $request->user()->id)
+            ->where('type', 'paypal')->firstOrFail();
 
-        $orderId = $request->paymentId;
+        if ((int) $order->payment_status !== 1 || !$order->invoice) {
+            $client = Http::withToken($this->getAccessToken());
+            $url = "{$this->baseUrl}/v2/checkout/orders/{$orderId}";
+            $response = $client->withHeaders(['PayPal-Request-Id' => "homeireland-capture-{$order->id}"])
+                ->post("{$url}/capture");
 
-        $response = Http::withoutVerifying()->withToken($accessToken)
-            ->post("{$this->baseUrl}/v2/checkout/orders/{$orderId}/capture");
+            if ($response->json('details.0.issue') === 'ORDER_ALREADY_CAPTURED') {
+                $response = $client->get($url);
+            }
 
-        return response()->json(['success' => $response->successful(), 'data' => $response->json()]);
+            if (!$response->successful()) {
+                return response()->json(['success' => false], $response->status());
+            }
+
+            $capture = $response->json('purchase_units.0.payments.captures.0');
+            $expectedAmount = number_format((float) $order->amount, 2, '.', '');
+            if ($response->json('status') !== 'COMPLETED'
+                || ($capture['status'] ?? null) !== 'COMPLETED'
+                || ($capture['amount']['currency_code'] ?? null) !== $order->currency
+                || ($capture['amount']['value'] ?? null) !== $expectedAmount
+            ) {
+                return response()->json(['success' => false, 'message' => 'Payment confirmation is pending.'], 409);
+            }
+
+            $order = $this->checkout->complete($order);
+        }
+
+        return response()->json([
+            'success' => true,
+            'receipt_url' => route('payment.receipt', ['order' => $order->id]),
+        ]);
     }
 }

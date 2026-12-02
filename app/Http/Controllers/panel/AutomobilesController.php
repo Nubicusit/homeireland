@@ -270,13 +270,14 @@ class AutomobilesController extends Controller
        
        
     }
-    public function Auto_single($id)
+    public function Auto_single(Request $request, ?string $id = null)
     {
-        
-            $data=Automobiles::find($id);
-            $AutomobileImage=AutomobileImage::where('a_id',$id)->get();
- 
-       return view('Automobiles.Automobile_single',compact('data','AutomobileImage'));
+        $id ??= $request->query('id');
+        abort_unless(is_string($id) && ctype_digit($id), 404);
+        $data = Automobiles::findOrFail($id);
+        $AutomobileImage = AutomobileImage::where('a_id', $id)->get();
+
+        return view('Automobiles.Automobile_single', compact('data', 'AutomobileImage'));
     }
     public function Auto_search()
     {
@@ -293,7 +294,9 @@ class AutomobilesController extends Controller
     }
       public function Auto_delete($id)
     {
-        $Automobiles=Automobiles::where('id',$id)->delete();
+        $automobile = Automobiles::findOrFail($id);
+        $this->authorize('delete', $automobile);
+        $Automobiles = $automobile->delete();
         if($Automobiles)
         {
            $AutomobileImage=AutomobileImage::where('a_id',$id)->delete();

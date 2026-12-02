@@ -13,8 +13,8 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         //
-        '/confirm-payment',
         '/payment-webhook',
+        '/webhook',
         '/logout'
     ];
 }

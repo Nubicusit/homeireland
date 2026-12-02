@@ -13,6 +13,7 @@ use App\Models\PropertySubscription;
 use App\Models\User;
 use App\Repositories\Contracts\PropertyRepositoryInterface;
 use Illuminate\Http\Request;
+use App\Support\LegacyTableName;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -64,8 +65,9 @@ class PropertyService implements PropertyServiceInterface
 
         $similarproperties = $this->propertyRepository->getSimilar($id, $property->property_type, 8);
 
-        $enquirySetting = Schema::hasTable('enquiry_setting')
-            ? DB::table('enquiry_setting')->where('id', 1)->first()
+        $enquirySettingTable = LegacyTableName::resolve(DB::connection(), 'enquiry_setting', 'Enquiry_setting');
+        $enquirySetting = Schema::hasTable($enquirySettingTable)
+            ? DB::table($enquirySettingTable)->find(1)
             : null;
 
         $data = ['view_count' => $property->view_count, 'enquiry_flag' => 0];

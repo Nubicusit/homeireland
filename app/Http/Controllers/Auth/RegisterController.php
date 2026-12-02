@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
-use PHPMailer\PHPMailer\PHPMailer;
+use App\Constants\Role;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use App\Models\User;
@@ -9,8 +9,7 @@ use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
-use Auth;
-use Session;
+use Illuminate\Validation\Rule;
 class RegisterController extends Controller
 {
     /*
@@ -57,7 +56,7 @@ class RegisterController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'phone' => [ 'string', 'min:7'],
             // 'address' => ['string', 'min:10'],
-            'role'=>['required','string'],
+            'role' => ['required', Rule::in([Role::AGENT, Role::SELLER, Role::USER])],
         ]);
     }
 
@@ -68,36 +67,26 @@ class RegisterController extends Controller
      * @return \App\Models\User
      */
     protected function create(array $data)
-{
-    $fourdigitrandom = rand(1000, 9999);  
+    {
+        $verificationCode = (string) random_int(100000, 999999);
 
-    // Create user first
-    $user = User::create([
-        'name' => $data['name'],
-        'email' => $data['email'],
-        'phone' => $data['phone'],
-        'address' => $data['address'] ?? null,
-        'password' => Hash::make($data['password']),
-        'role' => $data['role'],
-        'code' => $data['code'] ?? null,
-        'codew' => $data['codew'] ?? null,
-        'whatsapp' => $data['whatsapp'] ?? null,
-        'verify_tocken' => $fourdigitrandom,
-    ]);
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'address' => $data['address'] ?? null,
+            'password' => Hash::make($data['password']),
+            'role' => $data['role'],
+            'code' => $data['code'] ?? 0,
+            'codew' => $data['codew'] ?? null,
+            'whatsapp' => $data['whatsapp'] ?? null,
+            'verify_tocken' => $verificationCode,
+        ]);
 
-    // Send verification email
-    Mail::raw("Your verification code is: $fourdigitrandom", function ($message) use ($data) {
-        $message->to($data['email'])
-                ->subject('Verification Code')
-                ->from('info@homeireland.ie', 'Home Ireland');
-    });
+        Mail::raw("Your verification code is: $verificationCode", function ($message) use ($user) {
+            $message->to($user->email)->subject('Verification Code');
+        });
 
-    Session::put('changeemail', $data['email']);
-
-    return $user;
-}
-
-    
-    
-
+        return $user;
+    }
 }

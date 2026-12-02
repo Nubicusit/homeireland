@@ -46,12 +46,12 @@ return [
     'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
     'redirect' => 'http://example.com/callback-url',
 ],
-// 'revolut' => [
-//     'key' => env('REVOLUT_API_KEY'),
-//     'sandbox' => env('REVOLUT_SANDBOX', false),
-//     'base_url' => env('REVOLUT_BASE_URL', 'https://b2b.revolut.com'),
-//     'public_key' => env('REVOLUT_PUBLIC_KEY'),
-// ],
+'revolut' => [
+    'api_key' => env('REVOLUT_API_SECRET'),
+    'public_key' => env('REVOLUT_PUBLIC_KEY'),
+    'mode' => env('REVOLUT_MODE', 'sandbox'),
+    'legacy_webhook_secret' => env('REVOLUT_LEGACY_WEBHOOK_SECRET'),
+],
 'paypal' => [
     'client_id' => env('PAYPAL_CLIENT_ID'),
     'secret' => env('PAYPAL_SECRET'),

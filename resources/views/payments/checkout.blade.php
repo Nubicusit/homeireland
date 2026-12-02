@@ -108,18 +108,18 @@
     event.preventDefault();
     const { revolutPay } = await RevolutCheckout.payments({
      // locale: 'en', // Optional, defaults to 'auto'
-      mode: 'sandbox', // Optional, defaults to 'prod'
-      publicToken: "pk_M8f7zm9jedGwsTdcAAkIZLVymkq05MtfJNza8q5SQV5uO8Oe", // Merchant public API key 
+      mode: @json(config('services.revolut.mode') === 'live' ? 'prod' : 'sandbox'),
+      publicToken: @json(config('services.revolut.public_key')),
     })
     const paymentOptions = {
       currency: 'EUR', // 3-letter currency code
-      totalAmount: "{{($ad->price)}}", // In lowest denomination e.g., cents
+      totalAmount: {{ $totalInCents }}, // In lowest denomination e.g., cents
 
       // If you wish to implement Revolut Pay with redirect URLs (skip this option if you listen to events):
       redirectUrls: {
-        success: 'http://127.0.0.1:8000/success-payment',
-        failure: 'http://127.0.0.1:8000/failed-payment',
-        cancel: 'http://127.0.0.1:8000/cancel-payment'
+        success: '{{ route('payment.success') }}',
+        failure: '{{ route('payment.Failed') }}',
+        cancel: '{{ route('payment.Cancel') }}'
       },
 
       createOrder: async () => {
@@ -132,34 +132,16 @@
       // You can put other optional parameters here
     }
     revolutPay.mount(document.getElementById('checkout-form'), paymentOptions)
-    // Call this method if you wish to implement Revolut Pay with event listening (skip this option if you use redirect URLs):
-    revolutPay.on('payment', (event) => {
-      switch (event.type) {
-        case 'cancel': {
-          if (event.dropOffState === 'payment_summary') {
-            log('what a shame, please complete your payment')
-          }
-          break
-        }
-        case 'success':
-          onSuccess()
-          break
-        case 'error':
-          onError(event.error)
-          break
-      }
-    })
   });
 
   async function createOrderData() {
     return new Promise((resolve, reject) => {
       $.ajax({
         url: "{{ url('confirm-payment') }}",
-        data: { price: "{{$ad->price}}", currency: 'EUR' },
+        data: { _token: "{{ csrf_token() }}" },
         type: 'POST',
         dataType: 'json',
         success: function (result) {
-        console.log(result);
           resolve(result);
         },
         error: function (jqXHR, textStatus, errorThrown) {

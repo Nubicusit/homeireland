@@ -6,9 +6,9 @@ namespace Tests\Feature;
 
 use App\Constants\Role;
 use App\Models\User;
-use Tests\TestCase;
+use Tests\LocalDatabaseTestCase;
 
-class AdminRBACTest extends TestCase
+class AdminRBACTest extends LocalDatabaseTestCase
 {
     public function test_guest_is_redirected_to_login(): void
     {
@@ -32,10 +32,7 @@ class AdminRBACTest extends TestCase
 
     public function test_admin_can_access_admin_dashboard(): void
     {
-        $admin = User::where('email', 'admin@gmail.com')->first();
-        if (! $admin) {
-            $this->markTestSkipped('Admin user not in database.');
-        }
+        $admin = User::factory()->create(['is_admin' => true]);
 
         $response = $this->withSession(['last_activity' => now()])
             ->actingAs($admin)
@@ -46,10 +43,7 @@ class AdminRBACTest extends TestCase
 
     public function test_admin_clean_urls_accessible(): void
     {
-        $admin = User::where('email', 'admin@gmail.com')->first();
-        if (! $admin) {
-            $this->markTestSkipped('Admin user not in database.');
-        }
+        $admin = User::factory()->create(['is_admin' => true]);
 
         $cleanUrls = [
             '/admin/Advertisement_page',

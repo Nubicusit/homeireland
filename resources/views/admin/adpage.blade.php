@@ -7,15 +7,6 @@
  
 </div>
 @endif
-<?php
-
-            foreach($Advertisement1 as $p)
-            {
-             $a[$p->id]=$p->page_name;
-             $a=array_unique($a);
-            }
-            ?>
-            
 <style>
 
 /* moved the styles to top from bottom added style for the search part */
@@ -103,61 +94,20 @@
             <div class="col-lg-5 col-md-5 col-12 mb-2">
                 <select name="page_name" class="form-control" required>
                     <option value="">--Select Page--</option>
-                    <option value="all">All Pages</option>
-                    <?php 
-                    $select="";
-                    foreach($a as $id => $page_name) { 
-                        
-                    if(isset($_GET['page_name']))
-                    {
-                        if($_GET['page_name']==$page_name)
-                        {
-                            $select="selected";
-                        }
-                        else
-                        {
-                            $select=""; 
-                        }
-                    }
-                    
-                    ?>
-                        <option value="<?=$page_name?>"<?=$select?>><?=$page_name?></option>
-                    <?php } ?>
+                    <option value="all" @selected($pageName === 'all')>All Pages</option>
+                    @foreach ($pageNames as $name)
+                        <option value="{{ $name }}" @selected($pageName === $name)>{{ $name }}</option>
+                    @endforeach
                 </select>
             </div>
 
             <!-- Status Select -->
             <div class="col-lg-5 col-md-5 col-12 mb-2">
                 <select name="status" class="form-control" >
-                    <?php 
-                    $select1="";
-                   $select2="";
-                   $select3="";
-                    if(isset($_GET['status']))
-                    {
-                        if($_GET['status']==1)
-                        {
-                            $select1="selected";
-                        }
-                         if($_GET['status']==0)
-                        {
-                            $select2="selected";
-                        }
-                        if($_GET['status']==2)
-                        {
-                            $select3="selected";
-                        }
-                        else
-                        {
-                            $select=""; 
-                        }
-                    }
-                    
-                    ?>
                     <option value="">--Select Status--</option>
-                    <option value="1"<?=$select1?>>Active</option>
-                    <option value="0"<?=$select2?>>Inactive</option>
-                    <option value="2"<?=$select3?>>Both</option>
+                    <option value="1" @selected($status === '1')>Active</option>
+                    <option value="0" @selected($status === '0')>Inactive</option>
+                    <option value="2" @selected($status === '2')>Both</option>
                 </select>
             </div>
 
