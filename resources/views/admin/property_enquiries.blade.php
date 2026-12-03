@@ -108,25 +108,13 @@
                                                  <td class="text-center text-muted"><span class="badge badge-light">#ENQ-{{ sprintf("%05d", $tst->id) }}</span></td>
                                                   
                                                  <td class="text-center">
-                                                     <?php 
-                                                     if($tst->type==1)
-                                                     {
-                                                         $type="Homeireland";
-                                                     }
-                                                     if($tst->type==2)
-                                                     {
-                                                         $type="Property";
-                                                     }
-                                                     if($tst->type==3)
-                                                     {
-                                                         $type="Automobiles";
-                                                     }
-                                                     if($tst->type==4)
-                                                     {
-                                                         $type="Homeireland";
-                                                     }
-                                                     ?>
-                                                     {{$type}}</td>
+                                                     {{ match ((string) $tst->type) {
+                                                         '1', '4' => 'Homeireland',
+                                                         '2' => 'Property',
+                                                         '3' => 'Automobiles',
+                                                         default => 'Unknown',
+                                                     } }}
+                                                 </td>
                                                  <td class="text-center">{{$tst->name}}</td>
                                                  <td class="text-center">{{$tst->email}}</td>
                                                  <td class="text-center">{{$tst->phone}}</td>
