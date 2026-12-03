@@ -8,6 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Automobiles extends Model
 {
     use HasFactory;
+
+    protected $attributes = [
+        'type' => 0,
+        'brand' => 0,
+        'modal' => 0,
+    ];
+
     protected $fillable = [       
         'location_disp_flag'    
     ];

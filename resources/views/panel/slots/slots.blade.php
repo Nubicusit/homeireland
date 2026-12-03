@@ -73,7 +73,7 @@
                                          <li class="tablinks" onclick="openCity(event, 'event7')">
                                             <a>
                                                 <span class="post-link-ico"></span>
-                                                Gallery                
+                                                Review
                                                 <span class="completed-tick"></span>                                            
                                             </a>
                                         </li>                                   
@@ -125,7 +125,16 @@
 {{Session::forget('warning')}}
 {{Session::forget('info')}}
                         <form method="POST" action="{{url('/panel/store-slots')}}" id="uploadForm" enctype="multipart/form-data">
-                          @csrf   
+                          @csrf
+                          @if($errors->any())
+                              <div class="alert alert-danger" role="alert">
+                                  <ul class="mb-0">
+                                      @foreach($errors->all() as $error)
+                                          <li>{{ $error }}</li>
+                                      @endforeach
+                                  </ul>
+                              </div>
+                          @endif
                         <input type="hidden" value="{{isset($data)?$data->id:''}}" name="slot_id" id="slot_id">
 
                         <input type="hidden" id="latitude" name="latitude">
@@ -142,7 +151,7 @@
                                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 brtop-30 field-wrap">
                                     <label class="text-uppercase el-required">
                                         Slot Type</label><br>
-                                    <input type="hidden" name="property_type" value="{{isset($data)?$data->property_type:''}}" id="property_type">
+                                    <input type="hidden" name="property_type" value="{{isset($data)?$data->slot_type:''}}" id="property_type">
                                     @if(isset($data))
                                     <div class="row">
                                                                                 <div class="col-lg-2 col-md-3 col-sm-4 col-xs-6 brtop-20">
@@ -374,19 +383,7 @@
                                         
                                         </div>
                                          <div class="col-md-6">
-                    @if(isset($data->image))
-                    <img src="{{asset('uploads/properties/'.$data->image)}}" id="imagePreview" alt="Image"  />
-                    @else
-                    <img src="{{asset('website/images/no-image.jpg')}}" id="imagePreview" alt="Image"  />    
-                    @endif                             
-                                            @if(isset($data->image))
-                   <img id="imagePreview" src="{{asset('uploads/properties'.$data->image)}}" alt="Image Preview" style="max-width: 300px; display: none;">
-                                            @else
-                   <img id="imagePreview" src="#" alt="Image Preview" style="max-width: 300px; display: none;">
-                                           
-
-                               @endif
-                                         
+                                            <img id="imagePreview" src="{{ asset(isset($data->image) ? 'uploads/slots/'.$data->image : 'website/images/no-image.jpg') }}" alt="List image preview" style="max-width: 100%;">
                                         </div>                                       
                                         
                                     </div>
@@ -401,14 +398,7 @@
                                         </div>
                                          <div class="col-md-6">
                     
-                                            @if(isset($data->banner_image))
-                   <img id="imagePreviewbanner" src="{{asset('uploads/properties'.$data->banner_image)}}" alt="Image Preview" style="max-width: 300px; display: none;">
-                                            @else
-                   <img id="imagePreviewbanner" src="#" alt="Image Preview" style="max-width: 300px; display: none;">
-                                           
-
-                               @endif
-                                         
+                                            <img id="imagePreviewbanner" @if(isset($data->banner_image)) src="{{ asset('uploads/slots/'.$data->banner_image) }}" @else hidden @endif alt="Banner image preview" style="max-width: 100%;">
                                         </div>                                       
                                         
                                     </div>
@@ -436,7 +426,7 @@
     </div>
     <div class="form-group col-lg-6 col-md-6 col-sm-12 col-xs-12 field-wrap">
       <label class="text-uppercase el-required" for="countryId">Province</label>
-      <select class="form-control" id="countryId" name="province" data-gmap-addr-donator="5">
+      <select class="form-control" id="province" name="province" data-gmap-addr-donator="5">
         @if(isset($data))
         <option value="Connacht" {{$data->province=='Connacht'?'selected':''}}>Connacht</option>
         <option value="Ulster" {{$data->province=='Ulster'?'selected':''}}>Ulster</option>
@@ -454,7 +444,7 @@
 
         <div class="form-group col-lg-6 col-md-6 col-sm-12 col-xs-12 field-wrap">
       <label class="text-uppercase el-required" for="countryId">Area</label>
-     <input class="form-control valid" type="text" value="{{isset($data)?$data->area:''}}" data-gmap-addr-donator="0" id="street" name="area" data-gtm-form-interact-field-id="0" aria-invalid="false">
+     <input class="form-control valid" type="text" value="{{isset($data)?$data->area:''}}" data-gmap-addr-donator="0" id="area" name="area" data-gtm-form-interact-field-id="0" aria-invalid="false">
     </div>
         <div class="form-group col-lg-6 col-md-6 col-sm-12 col-xs-12 field-wrap">
       <label class="text-uppercase el-required" for="countryId">Street</label>
@@ -476,7 +466,7 @@
                                 <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12 brbottom-30">
                                     <label class="text-uppercase" for="propertyAddress">
                                         Property Address</label>
-                                    <textarea class="form-control noResize" rows="8" id="propertyAddress" name="address">{{isset($data)?$data->address:''}}</textarea>
+                                    <textarea class="form-control noResize" rows="8" id="propertyAddress" name="address">{{isset($data)?$data->full_address:''}}</textarea>
                                                                     </div>
                                 <div class="form-group col-lg-6 col-md-6 col-sm-12 col-xs-12 field-wrap">
 
@@ -1140,46 +1130,14 @@
                                                             
                     <div class="row font-roboto regular tabcontent nexttab" id="event7">
                                                                      <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12">
-                            <h3 class="font-nunito regular brbottom-40">Gallery</h3>
+                            <h3 class="font-nunito regular brbottom-40">Review and save</h3>
                                                                    
                             </div>
                             <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
-                             <button type="" class="btn btn-large yellow-btn font-roboto light brbottom-30">Save </button>
+                             <button type="submit" class="btn btn-large yellow-btn font-roboto light brbottom-30">Save </button>
                             </div>
                              </form> 
-                            <br>
-                        <div class="container-fluid">
-      <br />
-    <br />
-        
-      <div class="panel panel-default">
-        <div class="panel-heading">
-          <h3 class="panel-title">Select Image</h3>
-        </div>
-        <div class="panel-body">
-          <form id="dropzoneForm" class="dropzone" action="{{ url('dropzone_ds') }}">
-            @csrf
-            <input type="hidden" value="{{isset($data)?$data->id:''}}" name="idxz">
-            <input type="hidden" value="{{isset($randomstring)?$randomstring:''}}" name="randomstring" id="property_id">
-          </form>
-          <div align="center">
-            <button type="button" class="btn btn-info" id="submit-all">Upload</button>
-          </div>
-        </div>
-      </div>
-      <br />
-      <div class="panel panel-default">
-        <div class="panel-heading">
-          <h3 class="panel-title">Uploaded Image</h3>
-        </div>
-        <div class="panel-body" id="uploaded_image">
-          
-        </div>
-      </div>
-    </div>
-                    </div>                                        
-                                       
-                                                                         
+                    </div>
                     </div>
                     <script type="text/html" id="tmpl-price">
                         <label class="text-uppercase brbottom-20 el-required" for="totalPrice">Price - <%= record.label %>
@@ -1383,7 +1341,7 @@ if ('undefined' !== typeof lens) {
          {
             $('.property-type').removeClass('active');
             $(this).toggleClass('active');
-           var property_type = $(this).text(); 
+           var property_type = $(this).find('p').text().trim();
            var property_id = $('#property_id').val();
            $('#property_type').val(property_type);
  
@@ -1433,7 +1391,7 @@ if ('undefined' !== typeof lens) {
             $(document).ready(function () {
         $('#uploadForm').submit(function (event) {
             var maxSize = 5 * 1024 * 1024; // 5MB limit
-            var fileSize = $('#fileInput')[0].files[0].size;
+            var fileSize = $('#fileInput')[0].files[0]?.size ?? 0;
 
             if (fileSize > maxSize) {
                 alert('Image size exceeds the 5MB limit.');
@@ -1503,107 +1461,5 @@ function ImgUpload() {
 }
 
      </script> 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js" integrity="sha512-U2WE1ktpMTuRBPoCFDzomoIorbOyUv0sP8B+INA3EzNAhehbzED1rOJg6bCqPf/Tuposxb5ja/MAUnC8THSbLQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-     <script type="text/javascript">
 
-  Dropzone.options.dropzoneForm = {
-    autoProcessQueue : false,
-    acceptedFiles : ".png,.jpg,.gif,.bmp,.jpeg",
-    addRemoveLinks: true,
-    maxFiles: 10,
-    parallelUploads: 20,
-    url: "/upload", // Your upload URL
-    init:function(){
-      var submitButton = document.querySelector("#submit-all");
-      myDropzone = this;
-
-      submitButton.addEventListener('click', function(){
-        myDropzone.processQueue();
-      });
-
-      this.on("complete", function(){
-        if(this.getQueuedFiles().length == 0 && this.getUploadingFiles().length == 0)
-        {
-          var _this = this;
-          _this.removeAllFiles();
-        }
-        load_images();
-      });
-
-    }
-
-  };
-
-  load_images();
-
-  function load_images()
-  {
-    var prop_id=$('#property_id').val();
-    $.ajax({
-      data:{prop_id:prop_id},
-      url:"{{ url('dropzonefetch') }}",
-      success:function(data)
-      {
-        $('#uploaded_image').html(data);
-      }
-    })
-  }
-
-  $(document).on('click', '.removefetchedimage', function(){
-    var id = $(this).closest('.card').find('.img_id').val();
-    $.ajax({
-      url:"{{ url('removefetchedimage') }}",
-      data:{id : id},
-      success:function(data){
-        load_images();
-      }
-    })
-  });
-
-</script>
-
-<script>
-        const fileInput = document.getElementById("fileInput");
-        const imagePreview = document.getElementById("imagePreview");
-
-        fileInput.addEventListener("change", function() {
-            const file = this.files[0];
-
-            if (file) {
-                const reader = new FileReader();
-
-                reader.onload = function(e) {
-                    imagePreview.src = e.target.result;
-                    imagePreview.style.display = "block";
-                };
-
-                reader.readAsDataURL(file);
-            } else {
-                imagePreview.src = "";
-                imagePreview.style.display = "none";
-            }
-        });
-        
-        const fileInputbanner = document.getElementById("fileInputbanner");
-        const imagePreviewbanner = document.getElementById("imagePreviewbanner");
-
-        fileInputbanner.addEventListener("change", function() {
-            const file = this.files[0];
-
-            if (file) {
-                const reader = new FileReader();
-
-                reader.onload = function(e) {
-                    imagePreviewbanner.src = e.target.result;
-                    imagePreviewbanner.style.display = "block";
-                };
-
-                reader.readAsDataURL(file);
-            } else {
-                imagePreviewbanner.src = "";
-                imagePreviewbanner.style.display = "none";
-            }
-        });
-
-</script>
 @endsection

@@ -11,6 +11,7 @@ HomeIreland is a Laravel 10 application for browsing property, vehicles, and par
 | Forms and dashboards | Property enquiries retain the listing ID. Vehicle enquiries go through the site enquiry form and include the vehicle listing ID. Fixed empty-state and missing-asset errors in the user and admin panels. |
 | Accounts and access | Fixed registration role validation, email verification, and password resets. Added admin route and listing ownership checks, corrected broken route definitions, and handled older MariaDB table names. |
 | Checkout | Calculates totals from the selected listing or plan, verifies payment status and amount before fulfillment, and generates PDF receipts. Repeated confirmations reuse the existing fulfillment and receipt. |
+| Role workflows | Fixed admin reports and filtered PDF export, agent slot checkout, seller vehicle creation and payment, parking listing uploads and edits, and profile saves and deactivation. |
 | Developer alerts | Added optional Gmail alerts for reported Laravel errors and HTTP 5xx responses. |
 
 The implementation is in the [backend reliability branch](https://github.com/Nubicusit/homeireland/tree/fix/backend-reliability).
@@ -39,6 +40,8 @@ ESBUILD_BINARY_PATH=/workspace/.homeireland-setup/frontend/node_modules/@esbuild
   node node_modules/vite/bin/vite.js build
 ```
 
+Run the two listing-schema migrations before using the updated parking and vehicle forms. They add missing fields and preserve existing listing data.
+
 For other environments, use the Composer and npm lockfiles to prepare platform-compatible dependencies. Configure Laravel with your own environment settings, generate a local application key, and run `php artisan migrate` against a development database. Use [.env.example](.env.example) as a template for configuration keys. The checkout includes dependency directories, so use a separate staging directory for `npm ci` when preserving the tracked checkout.
 
 ## Developer error emails
@@ -64,6 +67,6 @@ From the repository root, with PHP on your path, run the test suite.
 php vendor/bin/phpunit --do-not-cache-result
 ```
 
-The latest review passed 54 tests, the Vite build, and 44 Chromium page checks across public and signed-in pages. Interactive checks covered mobile menus, vehicle search, property pagination and sharing, parking details, the advertisement carousel, and enquiry submissions. Database smoke checks covered SQLite and MariaDB.
+The latest review passed 64 tests, the Vite build, Laravel route caching, and 88 Chromium page checks across public, admin, agent, seller, and regular-user accounts. Browser workflows covered admin report filtering and PDF export, slot selection, vehicle creation and checkout, profile updates, and mobile parking listing creation. Fresh migrations were verified on SQLite and MariaDB.
 
 PayPal and Revolut were verified with mocked provider responses. Live payment, SMTP, and third-party services require a configured deployment for end-to-end verification.

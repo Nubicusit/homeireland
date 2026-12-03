@@ -37,105 +37,92 @@ class AutomobilesController extends Controller
     }
 
    
-    public function index()
+    public function index(Request $request)
     {
-        $search_key="";
-        
-        // dd('fff',$_GET['search_key']);
-      if(isset($_GET['search_key'])&&($_GET['search_key']!="all"))
-      {
-          $search_key=$_GET['search_key'];
-           $Automobiles=Automobiles::where('type',$_GET['search_key'])->Paginate(20);
-      }
-      else
-      {
-        $Automobiles=Automobiles::where('user_id',auth::user()->id)->Paginate(20);
-      }
-        return view('panel.automobile.index',compact('Automobiles','search_key'));
-    }
- 
-    public function Location()
-    {
-        $data=array();
-         
-        if(isset($_GET['edit_id']))
-        {
-            $eid=$_GET['edit_id'];
-            $data=Automobiles::find($eid);
-            Session::put('a_id',$eid);
+        if (!$request->user()) {
+            return redirect('/automobiles');
         }
-           $county=DB::table('ie_counties')->where('status',1)->get();
-        return view('panel.automobile.location',compact('data','county'));
+
+        $search_key = $request->query('search_key', '');
+        $Automobiles = Automobiles::where('user_id', $request->user()->id)
+            ->when(is_string($search_key) && $search_key !== '' && $search_key !== 'all',
+                fn ($query) => $query->where('type', $search_key))
+            ->latest('id')->paginate(20)->withQueryString();
+
+        return view('panel.automobile.index', compact('Automobiles', 'search_key'));
     }
 
+    public function Location(Request $request)
+    {
+        $data = null;
+        if ($id = $request->query('edit_id')) {
+            $data = Automobiles::findOrFail($id);
+            $this->authorize('update', $data);
+            $request->session()->put('a_id', $data->id);
+        } elseif ($id = $request->session()->get('a_id')) {
+            $data = Automobiles::find($id);
+            if ($data) {
+                $this->authorize('update', $data);
+            }
+        } else {
+            $this->authorize('create', Automobiles::class);
+        }
+        $county = DB::table('ie_counties')->where('status', 1)->get();
+
+        return view('panel.automobile.location', compact('data', 'county'));
+    }
 
     public function Auto_store(Request $request)
     {
-        
-        $data=array();
-        $no=isset($_GET['no'])?$_GET['no']:0;
-        //echo $no;
-        $common=new Common();
-        $property=$common->auto_store($request);
-         $filter_arr[0]=DB::table('type_automobiles')->where('status',1)->get();
-         $filter_arr[1]=DB::table('brand_model')->where('status',1)->get();
-         $filter_arr[2]=DB::table('brand')->where('status',1)->get();
-         $filter_arr[3]=DB::table('fuel_type')->where('status',1)->get();
-         $filter_arr[4]=DB::table('color')->where('status',1)->get();
-         $filter_arr[5]=DB::table('body_type')->where('status',1)->get();     
-        if(Session::has('a_id'))
-        {
-           $eid=Session::get('a_id');
-           $data=Automobiles::find($eid);
-           if ($data && !empty($data->aname)) {
-               $type_auto = DB::table('type_automobiles')->where('auto_name', $data->aname)->first();
-               if ($type_auto) {
-                   $filter_arr[2] = DB::table('brand')->where('type_id', $type_auto->id)->where('status', 1)->get();
-               }
-           }
+        $no = $request->integer('no');
+        if (!in_array($no, [2, 3, 4], true)) {
+            return redirect()->route('Auto_Location');
         }
-        if($no==2)
-        {
-             return view('panel.automobile.details',compact('data','filter_arr'));
+
+        $data = Automobiles::find($request->session()->get('a_id'));
+        if ($data) {
+            $this->authorize('update', $data);
+        } elseif ($no === 2 && $request->isMethod('post')) {
+            $this->authorize('create', Automobiles::class);
+        } else {
+            $request->session()->forget('a_id');
+            return redirect()->route('Auto_Location');
         }
-        if($no==3)
-        {
-             return view('panel.automobile.description',compact('data'));
+
+        if ($request->isMethod('post')) {
+            $data = (new Common())->auto_store($request);
         }
-        if($no==4)
-        {
-            $automobileneeded=DB::table('automobiles')
-                ->where('id',$eid)
-                ->whereNotNull('main_id')
-                ->first();
-                
-                // dd($automobileneeded);
-                
-                // $data=Automobiles::find($a_id);
-                    //   echo"<pre>";print_r($data);exit;
-                      $PropertySubscription=PropertySubscription::all();
-                
-                if(!empty($automobileneeded)){
-                    return view('panel.automobile.plan_auto_needed',compact('data','PropertySubscription'));
-                }
-            
-            
-           $property_arr=array();
-           $PropertyImage=AutomobileImage::where('a_id',$eid)->get();
-           foreach($PropertyImage as $p)
-           {
-           $property_arr[]=$p->image;
-           }
-           return view('panel.automobile.media',compact('data','property_arr'));
+
+        if ($no === 2) {
+            $filter_arr = array_map(
+                fn ($table) => DB::table($table)->where('status', 1)->get(),
+                ['type_automobiles', 'brand_model', 'brand', 'fuel_type', 'color', 'body_type']
+            );
+            $vehicleType = DB::table('type_automobiles')->where('auto_name', $data->aname)->value('id');
+            if ($vehicleType) {
+                $filter_arr[2] = $filter_arr[2]->whereIn('type_id', [$vehicleType, 0]);
+            }
+
+            $make = $filter_arr[2]->firstWhere('brand_name', $data->brand)
+                ?? $filter_arr[2]->firstWhere('id', $data->brand);
+            $models = $make ? $filter_arr[1]->where('brand_id', $make->id) : collect();
+
+            return view('panel.automobile.details', compact('data', 'filter_arr', 'make', 'models'));
         }
-        else
-        {
-           
-            return redirect('Auto_Location');
-            
+        if ($no === 3) {
+            return view('panel.automobile.description', compact('data'));
         }
+        if ($data->main_id !== null) {
+            $PropertySubscription = PropertySubscription::all();
+
+            return view('panel.automobile.plan_auto_needed', compact('data', 'PropertySubscription'));
+        }
+
+        $property_arr = AutomobileImage::where('a_id', $data->id)->pluck('image')->all();
+
+        return view('panel.automobile.media', compact('data', 'property_arr'));
     }
-    
+
     public function  automobileNeededRedirectToPurchasePage(Request $request){
         $no = $request->input('no', isset($_GET['no']) ? $_GET['no'] : 0);
         $eid = \Session::get('a_id'); // Assuming the ID is in the session as in Auto_store
@@ -159,94 +146,80 @@ class AutomobilesController extends Controller
     }
     
     
- public function Auto_media_store(Request $request){
-    if(Session::get('a_id')!="")
-        {
-            
-          $a_id=Session::get('a_id');
-          $data=Automobiles::find($a_id); 
-          $common=new Common();     
-          if($request->file('list_image')) 
-          {  
-            $file=$request->file('list_image');
-            $fileName=$common->upload_image('automobiles',$file);
-            // echo$fileName;exit;
-            if($fileName)
-            {
-                if($data->main_image)
-                {
-                          unlink(public_path('uploads/automobiles/'.$data->main_image)) ;           
-                }
-                $data->main_image=$fileName;
-              }
-          }   
-               
-                if($request->file('video')) 
-             { 
-               $file=$request->file('video');
-               $fileName=$common->upload_video('videos',$file);
-                if($data->video_url)
-                {
-                        //   unlink(public_path('uploads/videos/'.$property->video_url)) ;           
-                }
-                $data->video_url=$fileName;
-                 
-               } 
-               if(isset($_POST['Youtube_video_url'])){
-               $data->Youtube_video_url=$_POST['Youtube_video_url'];
-               
-               }
-                $data->save();
-                $role=Auth::user()->role;
-                
-                  if($files=$request->file('extra_img'))
-                  {
-                    $AutomobileImage=AutomobileImage::where('a_id',$a_id)->get();
-                if($AutomobileImage)
-                {
-                      foreach($AutomobileImage as $p)
-                      {
-                               
-                                // unlink(public_path('uploads/automobiles/'.$p->image)) ;
-                                //  AutomobileImage::where('image',$p->image)->delete();
-                              
-                      }
-                
-                 }
-                    foreach($files as $file)
-                    {
-                      $fileName=$common->upload_image('automobiles',$file);
-                      $AutomobileImage=new AutomobileImage();
-                      $AutomobileImage->image=$fileName;
-                      $AutomobileImage->a_id=$a_id;
-                      $AutomobileImage->save();
-                    }
-                } 
-                    
-                
-            //   echo$role;exit;
-            if($data->payment_status==1)
-            {
-                return redirect()->route('Automobiles');
-            }
-               elseif($role=="agent")
-               {
-                    return redirect()->route('myslots');
-                 
-               }
-               else
-               {
-                      $data=Automobiles::find($a_id);
-                    //   echo"<pre>";print_r($data);exit;
-                      $PropertySubscription=PropertySubscription::all();
-                      return view('panel.automobile.plan_auto',compact('data','PropertySubscription'));
-               }
+    public function Auto_media_store(Request $request)
+    {
+        $data = Automobiles::find($request->session()->get('a_id'));
+        if (!$data) {
+            return redirect()->route('Auto_Location');
         }
-}
+        $this->authorize('update', $data);
+        $request->validate([
+            'list_image' => ['nullable', 'image', 'mimes:jpeg,png,gif,webp', 'max:5120'],
+            'extra_img' => ['nullable', 'array'],
+            'extra_img.*' => ['nullable', 'image', 'mimes:jpeg,png,gif,webp', 'max:5120'],
+            'video' => ['nullable', 'file', 'mimes:mp4,mov,webm', 'max:51200'],
+            'Youtube_video_url' => ['nullable', 'url:http,https', 'max:255'],
+        ]);
+
+        $common = new Common();
+        if ($file = $request->file('list_image')) {
+            $data->main_image = $common->upload_image('automobiles', $file);
+        }
+        if ($file = $request->file('video')) {
+            $data->video_url = $common->upload_video('videos', $file);
+        }
+        if ($request->has('Youtube_video_url')) {
+            $data->Youtube_video_url = $request->input('Youtube_video_url');
+        }
+        $data->save();
+
+        foreach (array_filter($request->file('extra_img') ?? []) as $file) {
+            $image = new AutomobileImage();
+            $image->image = $common->upload_image('automobiles', $file);
+            $image->a_id = $data->id;
+            $image->save();
+        }
+
+        if ($request->user()->role === 'agent') {
+            $data = DB::transaction(function () use ($data) {
+                $listing = Automobiles::lockForUpdate()->findOrFail($data->id);
+                if ($listing->payment_status) {
+                    return $listing;
+                }
+                $slot = DB::table('purchased_slot')->where('user_id', $listing->user_id)
+                    ->where('status', 1)->where('payment_status', 1)->whereColumn('used_slot', '<', 'slot_number')
+                    ->orderBy('slot_number')->orderBy('id')->lockForUpdate()->first();
+
+                if ($slot) {
+                    $used = $slot->used_slot + 1;
+                    DB::table('purchased_slot')->where('id', $slot->id)
+                        ->update(['used_slot' => $used, 'status' => (int) ($used < $slot->slot_number)]);
+                    $listing->subcription_type = $slot->subscription_id;
+                    $listing->payment_status = 1;
+                    $listing->save();
+                }
+
+                return $listing;
+            }, 3);
+        }
+
+        if ($data->payment_status) {
+            return redirect()->route('Automobiles');
+        }
+        if ($request->user()->role === 'agent') {
+            return redirect()->route('myslots');
+        }
+
+        $PropertySubscription = PropertySubscription::all();
+
+        return view('panel.automobile.plan_auto', compact('data', 'PropertySubscription'));
+    }
+
    public function Auto_pay_now($property_id)
     {
        
-       $property=Automobiles::find($property_id); 
+       $property = Automobiles::findOrFail($property_id);
+       $this->authorize('update', $property);
        Session::put('a_id',$property_id);
        
     
@@ -286,8 +259,9 @@ class AutomobilesController extends Controller
         if(isset($_GET['edit_id']))
         {
             $eid=$_GET['edit_id'];
-            $data=Automobiles::find($eid);
-            Session::put('a_id',$eid);
+            $data = Automobiles::findOrFail($eid);
+            $this->authorize('update', $data);
+            Session::put('a_id', $data->id);
         }
  
         return view('Automobiles.Automobile_Search',compact('data'));
@@ -344,13 +318,16 @@ class AutomobilesController extends Controller
        
          if(isset($_GET['edit_id']))
             {
-                 Session::put('a_id',$_GET['edit_id']);
-                 $data=Automobiles::find($_GET['edit_id']);
+                 $data = Automobiles::findOrFail($_GET['edit_id']);
+                 $this->authorize('update', $data);
+                 Session::put('a_id', $data->id);
                 //  Session::put('main_cat',$data->main_cat);
             }
             else
             {
-                $data=new Automobiles;
+                $this->authorize('create', Automobiles::class);
+                $data = new Automobiles();
+                $data->user_id = auth()->id();
                 $data->save();
                 Session::put('a_id', $data->id);
                
@@ -376,8 +353,9 @@ class AutomobilesController extends Controller
          if(isset($_GET['edit_id']))
             {
                 
-                 Session::put('a_id',$_GET['edit_id']);
-                 $data=Automobiles::find($_GET['edit_id']);
+                 $data = Automobiles::findOrFail($_GET['edit_id']);
+                 $this->authorize('update', $data);
+                 Session::put('a_id', $data->id);
                 //  Session::put('main_cat',$data->main_cat);
                 
             }
@@ -385,7 +363,9 @@ class AutomobilesController extends Controller
             {
                 
                 
-                $data=new Automobiles;
+                $this->authorize('create', Automobiles::class);
+                $data = new Automobiles();
+                $data->user_id = auth()->id();
                 $data->main_id='13';
                 $data->save();
                 Session::put('a_id', $data->id);
@@ -403,7 +383,8 @@ class AutomobilesController extends Controller
     {
         // echo"hi";exit;
         $id=Session::get('a_id');
-        $property=Automobiles::find($id);
+        $property = Automobiles::findOrFail($id);
+        $this->authorize('update', $property);
         $property->subcription_type=1;
         $property->save();
         echo"1";

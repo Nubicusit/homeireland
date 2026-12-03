@@ -197,19 +197,27 @@ $vat=Session::get('vat');
             </center>
           </div><br><br>
           <div id="checkout-form"></div>
-         <div id="paypal-button-container" class="mt-6"></div>
+          <div id="paypal-button-container" class="mt-6"></div>
+          <p id="paypal-payment-status" role="status"></p>
         </div>
-<div id="checkout-form">
-  <!-- PayPal Button Will Render Here -->
-</div>
       </div>
     </div>
   </div>
 </section>
-<script src="https://www.paypal.com/sdk/js?client-id={{ config('services.paypal.client_id') }}&currency=EUR"></script>
+@if(config('services.paypal.client_id'))
+    <script src="https://www.paypal.com/sdk/js?client-id={{ config('services.paypal.client_id') }}&currency=EUR"></script>
+@endif
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    paypal.Buttons({
+    const status = document.getElementById('paypal-payment-status');
+    const showUnavailable = () => {
+        status.textContent = 'PayPal is currently unavailable. Please try again later.';
+    };
+    if (!window.paypal?.Buttons) {
+        showUnavailable();
+        return;
+    }
+    window.paypal.Buttons({
         createOrder: function (data, actions) {
             return fetch("{{ route('paypal.create') }}", {
                 method: "POST",
@@ -255,7 +263,7 @@ document.addEventListener("DOMContentLoaded", function () {
             console.error("PayPal error:", err);
             alert("⚠️ Something went wrong during payment.");
         }
-    }).render('#paypal-button-container');
+    }).render('#paypal-button-container').catch(showUnavailable);
 });
 </script>
 

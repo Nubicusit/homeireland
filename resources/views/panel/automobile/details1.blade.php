@@ -114,7 +114,8 @@ aside
     <main>
     <h1 style="color:red">Automobiles/Details</h1>
     
-    <form method="get" action="{{url('Auto_store')}}" >
+    <form method="POST" action="{{url('Auto_store')}}" >
+    @csrf
                          
                          <input type="hidden" value="3" name="no" id="no">
  <!--=========================MAIN STARTS======================================-->
@@ -466,6 +467,7 @@ aside
                             
                             <!--next button end-->
                           </div>
+                      </form>
                       </main>
  <!--=========================MAIN ENDS======================================-->                                       
                      </div>
@@ -489,8 +491,6 @@ aside
  
     </main>
 </div>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script type="text/javascript">
      $('#mySelect').on('change', function() {
             // Your logic here

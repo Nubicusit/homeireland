@@ -4,7 +4,7 @@
 ?>
 @extends('layouts.panel.main')
 @section('content')    
-<script src="https://cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
+
 <style>
  a {
         text-decoration: none;
@@ -189,8 +189,7 @@ aside
     min-height: 150px;
     }
 </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+
 
       
         <section class="postWrapper clearfix">
@@ -279,7 +278,8 @@ aside
                                     </div>  
                                     @endif  
 
-<form method="get" action="{{url('Auto_store')}}" id="uploadForm" enctype="multipart/form-data">
+<form method="POST" action="{{url('Auto_store')}}" id="uploadForm" enctype="multipart/form-data">
+    @csrf
                      <input type="hidden" value="4" name="no" id="no">
 <!--=========================MAIN STARTS======================================-->
                       <main style="border: 0px solid rgb(221, 221, 221);padding:10px">
@@ -357,6 +357,7 @@ aside
                 </section>
                 
                            <!--next button end-->
+                      </form>
                       </main>
 <!--=========================MAIN ENDS======================================-->                                       
                     </div>
@@ -804,142 +805,11 @@ function ImgUpload() {
 }
 
      </script> 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js" integrity="sha512-U2WE1ktpMTuRBPoCFDzomoIorbOyUv0sP8B+INA3EzNAhehbzED1rOJg6bCqPf/Tuposxb5ja/MAUnC8THSbLQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-     <script type="text/javascript">
 
-  Dropzone.options.dropzoneForm = {
-    autoProcessQueue : true,
-    acceptedFiles : ".png,.jpg,.gif,.bmp,.jpeg",
-    addRemoveLinks: true,
-    maxFiles: 10,
-    parallelUploads: 20,
-    url: "/upload", // Your upload URL
-    init:function(){
-      var submitButton = document.querySelector("#submit-all");
-      myDropzone = this;
 
-      submitButton.addEventListener('click', function(){
-        myDropzone.processQueue();
-      });
 
-      this.on("complete", function(){
-        if(this.getQueuedFiles().length == 0 && this.getUploadingFiles().length == 0)
-        {
-          var _this = this;
-          _this.removeAllFiles();
-        }
-        load_images();
-      });
-
-    }
-
-  };
-
-  load_images();
-
-  function load_images()
-  {
-    var prop_id=$('#property_id').val();
-  
-    $.ajax({
-      data:{prop_id:prop_id},
-      url:"{{ url('dropzonefetch') }}",
-      success:function(data)
-      {
-        //   alert(data);
-          console.log(data);
-          $('#demo_img').hide();
-if(data==0){
-     $('#demo_img').show();
-     data="";
-}
- $('#uploaded_image').html(data);
-      }
-    })
-  }
-
-  $(document).on('click', '.removefetchedimage', function(){
-    var id = $(this).closest('.card').find('.img_id').val();
-    $.ajax({
-      url:"{{ url('removefetchedimage') }}",
-      data:{id : id},
-      success:function(data){
-        load_images();
-      }
-    })
-  });
-
-</script>
 
 <script>
-        const fileInput = document.getElementById("fileInput");
-        const imagePreview = document.getElementById("imagePreview");
-
-        fileInput.addEventListener("change", function() {
-            const file = this.files[0];
-
-            if (file) {
-                const reader = new FileReader();
-
-                reader.onload = function(e) {
-                    imagePreview.src = e.target.result;
-                    imagePreview.style.display = "block";
-                };
-
-                reader.readAsDataURL(file);
-            } else {
-                imagePreview.src = "";
-                imagePreview.style.display = "none";
-            }
-        });
-        
-        const fileInputbanner = document.getElementById("fileInputbanner");
-        const imagePreviewbanner = document.getElementById("imagePreviewbanner");
-
-        fileInputbanner.addEventListener("change", function() {
-            const file = this.files[0];
-
-            if (file) {
-                const reader = new FileReader();
-
-                reader.onload = function(e) {
-                    imagePreviewbanner.src = e.target.result;
-                    imagePreviewbanner.style.display = "block";
-                };
-
-                reader.readAsDataURL(file);
-            } else {
-                imagePreviewbanner.src = "";
-                imagePreviewbanner.style.display = "none";
-            }
-        });
-         document.addEventListener('DOMContentLoaded', function() {
-   
-});
-
-
-</script>
-<script>
-    var input = document.querySelector("#whatsappNo");
-    var input1 = document.querySelector("#phone");
-    var input2 = document.querySelector("#phone2");
-    window.intlTelInput(input, {
-        initialCountry: "auto",
-        separateDialCode: true,
-        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
-    });
-// 
- window.intlTelInput(input1, {
-        initialCountry: "auto",
-        separateDialCode: true,
-        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
-    });
-    // 
-     window.intlTelInput(input2, {
-        initialCountry: "auto",
-        separateDialCode: true,
-        utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
-    });
 </script>
 
 @endsection
