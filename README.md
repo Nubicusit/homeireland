@@ -45,6 +45,10 @@ Run the two listing-schema migrations before using the updated parking and vehic
 
 For other environments, use the Composer and npm lockfiles to prepare platform-compatible dependencies. Configure Laravel with your own environment settings, generate a local application key, and run `php artisan migrate` against a development database. Use [.env.example](.env.example) as a template for configuration keys. The checkout includes dependency directories, so use a separate staging directory for `npm ci` when preserving the tracked checkout.
 
+## Render test deployment
+
+The free Render Blueprint runs a disposable test site with synthetic listings. See the [deployment instructions](docs/render-test-deploy.md).
+
 ## Developer error emails
 
 Alerts are disabled by default. Enable them in the deployment environment with the following settings.

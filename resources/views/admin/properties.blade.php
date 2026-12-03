@@ -295,7 +295,7 @@
                                  <td class="text-center" >{{$property->price}}</td>
                                  
                                  <td class="text-center" >{{$property->User->name ?? ''}}</td>
-                                 <td class="text-center" nowrap >{{$property->created_at->format('Y-m-d')}}</td>
+                                 <td class="text-center" nowrap >{{ $property->created_at?->format('Y-m-d') ?? 'Unavailable' }}</td>
                                  <!---->
                                   <td class="text-center" id="change_stat_sign1{{$property->id}}">
                                 	@if($property->subcription_type == 1)
