@@ -26,7 +26,7 @@ class AdvertisementService implements AdvertisementServiceInterface
             return collect();
         }
 
-        return $this->cache->remember('banners:' . $page, CacheService::TTL_MEDIUM, function () use ($page) {
+        return $this->cache->remember('banners:' . $this->cache->get('ads:version', '0') . ':' . $page, CacheService::TTL_MEDIUM, function () use ($page) {
             return Banner::query()
                 ->where('status', 'active')
                 ->where('page', $page)
@@ -41,11 +41,12 @@ class AdvertisementService implements AdvertisementServiceInterface
             return [];
         }
 
-        $cacheKey = "ads:tier:{$startId}:{$endId}";
+        $version = $this->cache->get('ads:version', '0');
+        $cacheKey = "ads:tier:{$version}:{$startId}:{$endId}";
         return $this->cache->remember($cacheKey, CacheService::TTL_SHORT, function () use ($startId, $endId) {
             $ads = [];
             for ($i = $startId; $i <= $endId; $i++) {
-                $adSubscription = Schema::hasTable('Adverisement')
+                $adSubscription = Schema::hasTable(Adverisement::tableName())
                     ? Adverisement::where('status', 1)->where('id', $i)->first()
                     : null;
 
@@ -72,7 +73,8 @@ class AdvertisementService implements AdvertisementServiceInterface
             return ['topads' => collect(), 'middleads' => collect(), 'bottomads' => collect()];
         }
 
-        $cacheKey = "ads:page:{$page}";
+        $version = $this->cache->get('ads:version', '0');
+        $cacheKey = "ads:page:{$version}:{$page}";
         return $this->cache->remember($cacheKey, CacheService::TTL_SHORT, function () use ($page) {
             if (Schema::hasColumn('ads', 'page') && Schema::hasColumn('ads', 'display_section')) {
                 $top = Ads::where('page', $page)

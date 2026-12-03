@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Contracts\CacheServiceInterface;
 use Closure;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class CacheService implements CacheServiceInterface
 {
@@ -37,6 +38,8 @@ class CacheService implements CacheServiceInterface
 
     public function flushMasterData(): void
     {
+        Cache::forever('master:version', (string) Str::uuid());
+
         $keys = [
             'master:counties',
             'master:vehicles',
@@ -56,6 +59,8 @@ class CacheService implements CacheServiceInterface
 
     public function flushAdvertisements(): void
     {
+        Cache::forever('ads:version', (string) Str::uuid());
+
         $keys = [
             'ads:active:all',
             'ads:active:top',

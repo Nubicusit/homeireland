@@ -18,7 +18,7 @@ class AdvertisementRepository extends BaseRepository implements AdvertisementRep
     public function getActiveByPlacement(string $placement): Collection
     {
         return $this->newQuery()
-            ->where('placement', $placement)
+            ->where('position', $placement)
             ->where('status', 1)
             ->get();
     }
@@ -33,8 +33,8 @@ class AdvertisementRepository extends BaseRepository implements AdvertisementRep
     public function findByPlacementAndPage(string $placement, string $page): Collection
     {
         return $this->newQuery()
-            ->where('placement', $placement)
-            ->where('page', $page)
+            ->where('position', $placement)
+            ->where('page_name', $page)
             ->where('status', 1)
             ->get();
     }

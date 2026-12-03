@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Adverisement;
+use App\Constants\Role;
 use App\Contracts\AdminDashboardServiceInterface;
 use App\Contracts\AdminServiceInterface;
 use App\Contracts\CacheServiceInterface;
@@ -64,9 +65,9 @@ class AdminService implements AdminServiceInterface, AdminDashboardServiceInterf
             ? User::query()
                 ->selectRaw('
                     count(*) as total,
-                    coalesce(sum(case when role = "agent" then 1 else 0 end), 0) as agent_count,
-                    coalesce(sum(case when role = "seller" then 1 else 0 end), 0) as seller_count
-                ')
+                    coalesce(sum(case when role = ? then 1 else 0 end), 0) as agent_count,
+                    coalesce(sum(case when role = ? then 1 else 0 end), 0) as seller_count
+                ', [Role::AGENT, Role::SELLER])
                 ->first()
             : null;
 
@@ -100,9 +101,8 @@ class AdminService implements AdminServiceInterface, AdminDashboardServiceInterf
      */
     public function getProperties(Request $request, int $perPage = 30): array
     {
-        Property::where('user_id', 0)->delete();
-
-        $query = Property::query()->with(['User', 'category']);
+        $query = Property::query()->with(['User', 'category'])
+            ->where(fn ($query) => $query->where('user_id', '!=', 0)->orWhereNull('user_id'));
 
         if ($request->filled('type')) {
             $query->where('subcription_type', $request->input('type'));

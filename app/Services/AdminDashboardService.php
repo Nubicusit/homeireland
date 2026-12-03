@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Constants\Role;
 use App\Contracts\AdminDashboardServiceInterface;
 use App\Models\Automobiles;
 use App\Models\Property;
@@ -42,9 +43,9 @@ class AdminDashboardService implements AdminDashboardServiceInterface
             ? User::query()
                 ->selectRaw('
                     count(*) as total,
-                    coalesce(sum(case when role = "agent" then 1 else 0 end), 0) as agent_count,
-                    coalesce(sum(case when role = "seller" then 1 else 0 end), 0) as seller_count
-                ')
+                    coalesce(sum(case when role = ? then 1 else 0 end), 0) as agent_count,
+                    coalesce(sum(case when role = ? then 1 else 0 end), 0) as seller_count
+                ', [Role::AGENT, Role::SELLER])
                 ->first()
             : null;
 
