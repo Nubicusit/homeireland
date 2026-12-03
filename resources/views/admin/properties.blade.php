@@ -1,5 +1,12 @@
 @extends('layouts.admin.main')
 @section('content')
+@if (session('error'))
+    <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+@endif
+@if (session('success'))
+    <div class="alert alert-success" role="status">{{ session('success') }}</div>
+@endif
+
 <style>
     .hidden{
         display:none !important;
@@ -483,8 +490,6 @@
   </div>
 </div>
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
 <script type="text/javascript">
       $(document).on('input','.make_featured',function()
        {
@@ -516,10 +521,6 @@
 </script>
 
  <script>
-     $(function () {
-      $('[data-toggle="popover"]').popover()
-    })
-
      $(document).on('click','.edits',function(){
      //var itemvalue = $(this).val();
      var idvalue = $(this).closest('.datas').find('.prodid').val();
@@ -578,7 +579,6 @@ var _this=$(this).parents('tr');
 $('#productname').val(_this.find('.productname').text());
 $('#productprice').val(_this.find('.productprice').text());
 });
-
-
+ });
 </script>
 @endsection

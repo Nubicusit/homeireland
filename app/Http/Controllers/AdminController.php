@@ -1431,60 +1431,42 @@ class AdminController extends Controller
     }
     public function media_store(Request $request)
     {
-        if (Session::get('property_id') != "") {
-            $property_id = Session::get('property_id');
-            $property = Property::find($property_id);
-            $common = new Common();
-            if ($request->file('list_image')) {
-                $file = $request->file('list_image');
-                $fileName = $common->upload_image('properties', $file);
-                if ($fileName) {
-                    if ($property->main_image) {
-                        //   unlink(public_path('uploads/properties/'.$property->main_image)) ;           
-                    }
-                    $property->main_image = $fileName;
-                }
-            }
+        $data = $request->validate(['property_id' => ['nullable', 'integer', 'min:1']]);
+        $propertyId = $data['property_id'] ?? $request->session()->get('property_id');
+        $property = Property::find($propertyId);
 
-            if ($request->file('video')) {
-                $file = $request->file('video');
-                $fileName = $common->upload_video('videos', $file);
-                if ($property->video_url) {
-                    // unlink(public_path('uploads/videos/'.$property->video_url)) ;           
-                }
-                $property->video_url = $fileName;
-
-            }
-            if (isset($_POST['Youtube_video_url'])) {
-                $property->Youtube_video_url = $_POST['Youtube_video_url'];
-
-            }
-            $property->save();
-            $role = Auth::user()->role;
-
-            if ($files = $request->file('extra_img')) {
-                $PropertyImage = PropertyImage::where('property_id', $property_id)->get();
-                if ($PropertyImage) {
-                    foreach ($PropertyImage as $p) {
-                        // unlink(public_path('uploads/properties/'.$p->image)) ;
-                        // PropertyImage::where('id',$p->id)->delete();
-                    }
-
-                }
-                foreach ($files as $file) {
-                    $fileName = $common->upload_image('properties', $file);
-                    $PropertyImage = new PropertyImage();
-                    $PropertyImage->image = $fileName;
-                    $PropertyImage->property_id = $property_id;
-                    $PropertyImage->save();
-                }
-            }
-
-
+        if (!$property) {
+            return redirect('admin/properties')->with('error', 'The property could not be found. Open the listing again before adding media.');
         }
-        return redirect('admin/properties')->with('success', 'Added Successfully!');
 
+        $common = new Common();
+        if ($file = $request->file('list_image')) {
+            $fileName = $common->upload_image('properties', $file);
+            if ($fileName) {
+                $property->main_image = $fileName;
+            }
+        }
+
+        if ($file = $request->file('video')) {
+            $property->video_url = $common->upload_video('videos', $file);
+        }
+
+        if ($request->has('Youtube_video_url')) {
+            $property->Youtube_video_url = $request->input('Youtube_video_url');
+        }
+
+        $property->save();
+
+        foreach ($request->file('extra_img', []) as $file) {
+            $image = new PropertyImage();
+            $image->image = $common->upload_image('properties', $file);
+            $image->property_id = $property->id;
+            $image->save();
+        }
+
+        return redirect('admin/properties')->with('success', 'Added Successfully!');
     }
+
     public function add_automobiles()
     {
         $users = User::where('status', 1)->get();
