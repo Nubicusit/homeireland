@@ -1,11 +1,5 @@
 @extends('layouts.admin.main')
 @section('content')
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<!-- Bootstrap JS (including Popper) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
 <div class="card">
     <div class="card-body">
         <strong>Total for matching orders</strong>&nbsp;€&nbsp;{{ $totalAmount }}
@@ -21,7 +15,7 @@
                 <!-- Filter by Role -->
                 <div class="col-md-3">
                     <label for="role" class="form-label">Role</label>
-                    <select name="role" id="role" class="form-select">
+                    <select name="role" id="role" class="form-control">
                         <option value="">All Roles</option>
                         <option value="agent" {{ request('role') == 'agent' ? 'selected' : '' }}>Agent</option>
                         <option value="pseller" {{ request('role') == 'pseller' ? 'selected' : '' }}>Seller</option>
@@ -44,7 +38,7 @@
                 </div>
             </div>
             <div class="row mt-3">
-                <div class="col text-end">
+                <div class="col text-right">
                     <button type="submit" class="btn btn-primary">Apply Filters</button>
                     <a href="{{ route('admin.report') }}" class="btn btn-secondary">Reset</a>
                 </div>
@@ -63,50 +57,52 @@
              </a>
         </div>
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Invoice ID</th>
-                    <th scope="col">Payment ID</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Phone Number</th>
-                    <th scope="col">Total Orders</th>
-                    <th scope="col">Total Amount</th>
-                </tr>
-            </thead>
-            <tbody>
-                @php
-                    $grandTotal = 0;
-                @endphp
-                @forelse($users as $key => $user)
-                <tr>
-                    <th scope="row">{{ $users->firstItem() + $key }}</th>
-                    <td>{{ $user->role }}</td>
-                    <td>{{ $user->unique_id }}</td>
-                    <td>{{ $user->order_id }}</td>
-                    <td>{{ $user->name }}</td>
-                    <td>{{ $user->email }}</td>
-                    <td>{{ $user->phone }}</td>
-                    <td>{{ $user->total_orders }}</td>
-                    <td>€&nbsp;{{ $user->total_amount }}</td>
+        <div class="table-responsive" role="region" aria-label="User reports table" tabindex="0">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Invoice ID</th>
+                        <th scope="col">Payment ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Phone Number</th>
+                        <th scope="col">Total Orders</th>
+                        <th scope="col">Total Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
                     @php
-                        $grandTotal += $user->total_amount;
+                        $grandTotal = 0;
                     @endphp
-                </tr>
-                @empty
-                    <tr><td colspan="9">No orders match these filters.</td></tr>
-                @endforelse
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th colspan="8" class="text-end">Total on this page</th>
-                    <td>€&nbsp;{{ $grandTotal }}</td>
-                </tr>
-            </tfoot>
-        </table>
+                    @forelse($users as $key => $user)
+                    <tr>
+                        <th scope="row">{{ $users->firstItem() + $key }}</th>
+                        <td>{{ $user->role }}</td>
+                        <td>{{ $user->unique_id }}</td>
+                        <td>{{ $user->order_id }}</td>
+                        <td>{{ $user->name }}</td>
+                        <td>{{ $user->email }}</td>
+                        <td>{{ $user->phone }}</td>
+                        <td>{{ $user->total_orders }}</td>
+                        <td>€&nbsp;{{ $user->total_amount }}</td>
+                        @php
+                            $grandTotal += $user->total_amount;
+                        @endphp
+                    </tr>
+                    @empty
+                        <tr><td colspan="9">No orders match these filters.</td></tr>
+                    @endforelse
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="8" class="text-right">Total on this page</th>
+                        <td>€&nbsp;{{ $grandTotal }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
 
         <div>
             {{ $users->links() }}

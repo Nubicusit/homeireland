@@ -12,10 +12,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}" />
    
     
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="{{ asset('website/vendor/fontawesome/css/all.min.css') }}">
     <!--<link rel="shortcut icon" href="https://assets.helloaddress.com/ui/build/images/favicon.ico" />-->
     <link rel="shortcut icon" href="https://homeireland.ie//public/website/images/NEW-LOGO-svg-01.png" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="manifest" href="/manifest.json">
     
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
@@ -26,7 +25,7 @@
     <script src="{{ asset('website/js/bootstrap.bundle.min.js') }}"></script>
 
     <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700|Roboto:100,300,400,500,700|Poppins:300,700,500,400,600" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ asset('website/css/bootstrap.css') }}">
    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/basic.css" 
     integrity="sha512-+Vla3mZvC+lQdBu1SKhXLCbzoNCl0hQ8GtCK8+4gOJS/PN9TTn0AO6SxlpX8p+5Zoumf1vXFyMlhpQtVD5+eSw==" 
@@ -372,7 +371,8 @@ form
 
 
     </style>
-        </head>
+            <link rel="stylesheet" href="{{ asset('panel/account-responsive.css') }}">
+</head>
 <body class="en">
 
         <!--<div id="leaderBoard" class="brtop-10 hidden-xs hidden-sm text-center" ></div>-->
@@ -402,13 +402,11 @@ form
                 </li>
 
                 <li class="signin-link">
-                    <style scoped>
-                        a.userDrop { background: #407887; }
-                    </style>
-                    <a href="#" class="">
-                        <i class="fa-solid fa-gear" style="font-size:25px;"></i>
-                    </a>
-                    <div class="dropdown-user clearfix">
+                    <button type="button" class="account-desktop-toggle" aria-label="Account settings"
+                            aria-controls="account-desktop-settings" aria-expanded="false">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-user clearfix" id="account-desktop-settings">
                         <div class="userName font-nunito semi-bold menu">{{Auth::user()->name;}}</div>
                         <ul>
                             <li>
@@ -422,10 +420,11 @@ form
                 </li>
 
                 <li class="menu-ico">
-                    <a href="#" title="Menu">
-                        <i class="fa-solid fa-bars" style="font-size:25px;"></i>
-                    </a>
-                    <div class="dropdown-link clearfix mt-2">
+                    <button type="button" class="account-desktop-toggle" aria-label="Account navigation"
+                            aria-controls="account-desktop-nav" aria-expanded="false">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-link clearfix mt-2" id="account-desktop-nav">
                         <div class="userName font-nunito semi-bold menu">Menu</div>
                         <ul>
                             <li><a href="{{url('/myprofile')}}">Profile</a></li>
@@ -460,39 +459,7 @@ form
     </div>
 </header> 
 <!--============responsive header==================-->
-<header class="mob-header">
-<nav class="navbar">
-         <div class="brand-title" id="brand-title" >
-            <a href="/" title="get your home at Helloaddress">
-            <img src="{{asset('website/images/homeireland log06.svg')}}" alt="homeireland.com" title="Kerala's fastest growing property site"  width="70%" />
-            </a>
-            </div>
-        <a href="javascript:void(0);" class="toggle-button" id="toggle-button">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-        </a>
-        <div class="navbar-links" id="navbar-links">
-            <ul>
-                <!--<li><a href="#">Homee</a></li>-->
-                <!--<li><a href="#">About</a></li>-->
-                <!--<li><a href="#">Services</a></li>-->
-                <!--<li><a href="#">Contact</a></li>-->
-                  <li><a href={{url('/home')}}>Dashboard</a></li>
-                <li><a href={{url('/myprofile')}} >Profile</a></li>
-                <!--<li><a href="#">Slot</a></li>-->
-                <li><a href={{url('/display_property')}}>Properties</a></li>
-                <li><a href={{url('/Automobiles')}}>Automobiles</a></li>
-                <li><a href={{url('/display_ads')}}>Advertisement</a></li>
-                <!--<li><a href={{url('/home')}}>Chat</a></li>-->
-                <li><a href={{url('/Enquiries')}}>Enquiries</a></li>
-                <li><a href={{url('/payments_history')}}>Payment History</a></li>
-                <li><a href="" onclick="event.preventDefault(); document.getElementById('logout-form').submit(); ">Logout</a></li>
-            </ul>
-        </div>
-        <a href="javascript:void(0);" class="close-button" id="close-button">&times;</a>
-    </nav>
-</header>
+@include('layouts.panel.mobile-navigation')
 <div class="preloader">
         <div class="spinner"></div>
         <div class="preloader">
@@ -594,7 +561,7 @@ else
    
 
 
-<footer class="footer" style="background-color:#d3111a">
+<footer class="footer account-footer" style="background-color:#d3111a">
     <div class="container">
         <div class="row footer-links">         
                 <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6">
@@ -965,28 +932,7 @@ window.addEventListener('load', function() {
 });
 
     </script>
-    <script>
-    document.getElementById("toggle-button").addEventListener("click", function() {
-    var navbar = document.querySelector(".navbar");
-    var navbarLinks = document.getElementById("navbar-links");
-    
-    navbar.classList.toggle("expanded");
-    if (navbar.classList.contains("expanded")) {
-        navbarLinks.style.display = "flex";
-    } else {
-        navbarLinks.style.display = "none";
-    }
-});
 
-document.getElementById("close-button").addEventListener("click", function() {
-    var navbar = document.querySelector(".navbar");
-    var navbarLinks = document.getElementById("navbar-links");
-    
-    navbar.classList.remove("expanded");
-    navbarLinks.style.display = "none";
-});
-
-    </script>
     </body>
 </html>
  

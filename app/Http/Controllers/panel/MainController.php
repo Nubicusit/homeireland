@@ -704,26 +704,16 @@ public function myprofile()
 
      }
 
-     public function addchat(Request $request)
-     {
-        
-        $chat= new Chat();
-        $chat->user_id=$request['user_id']; 
-        $chat->flag=$request['flag']; 
-        $chat->message=$request['message']; 
-        $chat->save();
-     }
-     
-    
-    public function chatcontents(Request $request)
+    public function addchat(Request $request)
     {
-        $user_id=Auth::id();
-        $chat_to_user_id=$request['foreign_user_id'];
-        $finduniqueid=$request['finduniqueid'];
-        $findchat = $request['findchat'];
-        $specchats = Chat::where('unique_id',$finduniqueid)->get();
+        $data = $request->validate(['message' => ['required', 'string', 'max:2000']]);
+        $chat = new Chat();
+        $chat->user_id = $request->user()->id;
+        $chat->flag = 1;
+        $chat->message = $data['message'];
+        $chat->save();
 
-          return view('panel.extras.appendchat',compact('specchats','user_id'));
+        return redirect(route('home', ['section' => 'chat']).'#support-chat');
     }
 
     public function subscription()

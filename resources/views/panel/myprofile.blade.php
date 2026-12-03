@@ -434,42 +434,7 @@ background-color: red;
         
 </script>
 
-<script type="text/javascript">
-$('.msger-send-btn').click(function()
-{
-  var dt = new Date();
-  var time = dt.getHours() + ":" + dt.getMinutes();  
-  var textmsg=$('.msger-input').val();
-  var text_to_user_id = $('#text_to_user_id').val();
-    
-   $('.msger-chat').append('<div class="msg right-msg"> <div class="msg-img" style="background-image: url(https://image.flaticon.com/icons/svg/145/145867.svg)" ></div> <div class="msg-bubble"> <div class="msg-info"> <div class="msg-info-name">Me</div> <div class="msg-info-time">'+ time +'</div> </div> <div class="msg-text">'+ textmsg +'</div> </div> </div>');
 
-       $.ajax({
-      url:"{{ url('addchat') }}",
-      data:{text_to_user_id : text_to_user_id,message:textmsg},
-      success:function(data){
-       $('.msger-input').empty();
-      }
-    });
-});
-
-$('.chat_side_items').click(function()
-{
-    var foreign_user_id=$(this).closest('.custom_list').find('.find_foreign_user').val();
-    var findchat=$(this).closest('.custom_list').find('.findchat').val();
-    var finduniqueid=$(this).closest('.custom_list').find('.find_unique_id').val();
-     $('#text_to_user_id').val(foreign_user_id);
-      $.ajax({
-        url:"{{ url('chatcontents') }}",
-        data:{foreign_user_id : foreign_user_id, findchat:findchat,finduniqueid:finduniqueid},
-        success:function(data){
-          $('.msger-chat').empty();
-          $('.msger-chat').append(data);
-        }
-     });
-});
-
-</script>
  <script>
   function validateFileSize() {
     var fileInput = document.getElementById('fileInput');

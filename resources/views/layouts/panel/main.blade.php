@@ -259,7 +259,8 @@ body {
     }
 }
     </style>
-        </head>
+            <link rel="stylesheet" href="{{ asset('panel/account-responsive.css') }}">
+</head>
 <body class="en">
 
         <!--<div id="leaderBoard" class="brtop-10 hidden-xs hidden-sm text-center" ></div>-->
@@ -283,13 +284,11 @@ body {
                 </li>
 
                 <li class="signin-link">
-                    <style scoped>
-                        a.userDrop { background: #407887; }
-                    </style>
-                    <a href="#" class="">
-                        <i class="fa-solid fa-gear" style="font-size:25px;"></i>
-                    </a>
-                    <div class="dropdown-user clearfix">
+                    <button type="button" class="account-desktop-toggle" aria-label="Account settings"
+                            aria-controls="account-desktop-settings" aria-expanded="false">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-user clearfix" id="account-desktop-settings">
                         <div class="userName font-nunito semi-bold menu">{{Auth::user()->name;}}</div>
                         <ul>
                             <li>
@@ -317,10 +316,11 @@ body {
                 </li>
 
                 <li class="menu-ico">
-                    <a href="#" title="Menu">
-                        <i class="fa-solid fa-bars" style="font-size:25px;"></i> <!-- Menu Icon -->
-                    </a>
-                    <div class="dropdown-link clearfix mt-2">
+                    <button type="button" class="account-desktop-toggle" aria-label="Account navigation"
+                            aria-controls="account-desktop-nav" aria-expanded="false">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-link clearfix mt-2" id="account-desktop-nav">
                         <div class="userName font-nunito semi-bold menu">Menu</div>
                         <ul>
         <!-- New Links in the Same Format -->
@@ -350,61 +350,12 @@ body {
     </div>
 </header>
 <!--============responsive header==================-->
-<header class="mob-header">
-<nav class="navbar">
-        <div class="brand-title" id="brand-title" >
-            <a href="/" title="get your home at Helloaddress">
-            <img src="{{asset('website/images/homeireland log06.svg')}}" alt="homeireland.com" title="Kerala's fastest growing property site"  width="70%" />
-            </a>
-            </div>
-        
-         <div class="card" style="background:#d3111a;border:0;">
-            <a href="/" title="get your home at Helloaddress" class="hidden-xs hidden-sm">
-               <img src="{{asset('website/images/homeireland log06.svg')}}" alt="homeireland.com" title="Kerala's fastest growing property site" class="hidden-xs hidden-sm" width="70%" />
-            </a>
-            </div>
-        <a href="javascript:void(0);" class="toggle-button" id="toggle-button">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-        </a>
-        <div class="navbar-links" id="navbar-links">
-            <ul>
-                <!--<li><a href="#">Home</a></li>-->
-                <!--<li><a href="#">About</a></li>-->
-                <!--<li><a href="#">Services</a></li>-->
-                <!--<li><a href="#">Contact</a></li>-->
-                <!-- changed the menu bar to the following below-->
-                 <li><a href={{url('/home')}}>Dashboard</a></li>
-                <li><a href={{url('/myprofile')}} >Profile</a></li>
-                <!--<li><a href="#">Slot</a></li>-->
-                <li><a href={{url('/display_property')}}>Properties</a></li>
-                <li><a href={{url('/Automobiles')}}>Automobiles</a></li>
-                <li><a href={{url('/display_ads')}}>Advertisement</a></li>
-               <li class="tablinks" onclick="openCity(event, 'event4')">
-                            <a class=" font-roboto regular add-prop w-100">
-                             <span style="font-size:18px;">Chat</span>
-                            </a>
-                        </li>
-                 @if(Auth::user()->role === "agent")
-                    <li class="tablinks" ><a  href="{{url('myslots')}}" >Slot</a> </li>
-                    @endif
-                <!--<li><a href={{url('/home')}}>Chat</a></li>-->
-                <li><a href={{url('/Enquiries')}}>Enquiries</a></li>
-                <li><a href={{url('/payments_history')}}>Payment History</a></li>
-                
-                <li><a style=" height:40px;width:40px; background-color: #ffff; color: #d3111a; font-weight: bold; border: 0px;" href="" onclick="event.preventDefault(); document.getElementById('logout-form').submit(); ">Logout</a></li>
-                
-            </ul>
-        </div>
-        <a href="javascript:void(0);" class="close-button" id="close-button" style="text-decoration:none;">&times;</a>
-    </nav>
-</header>
+@include('layouts.panel.mobile-navigation')
     <!--============responsive header ends==================-->
     @yield('content')
 
 
-<!--<footer class="footer" style="background-color:#d3111a">-->
+<!--<footer class="footer account-footer" style="background-color:#d3111a">-->
 <!--    <div class="container">-->
 <!--        <div class="row footer-links">         -->
 <!--                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-6 div1">-->
@@ -526,7 +477,7 @@ body {
 <!--        </div>-->
 <!--    </div>-->
 <!--</footer>-->
-<footer class="footer" style="background-color:#d3111a">
+<footer class="footer account-footer" style="background-color:#d3111a">
     <div class="container">
         <div class="row footer-links">         
       <div class="col-lg-4 col-md-4 col-sm-4">
@@ -927,28 +878,7 @@ window.addEventListener('load', function() {
 });
 
     </script>
-    <script>
-    document.getElementById("toggle-button")?.addEventListener("click", function() {
-    var navbar = document.querySelector(".navbar");
-    var navbarLinks = document.getElementById("navbar-links");
-    
-    navbar.classList.toggle("expanded");
-    if (navbar.classList.contains("expanded")) {
-        navbarLinks.style.display = "flex";
-    } else {
-        navbarLinks.style.display = "none";
-    }
-});
 
-document.getElementById("close-button")?.addEventListener("click", function() {
-    var navbar = document.querySelector(".navbar");
-    var navbarLinks = document.getElementById("navbar-links");
-    
-    navbar.classList.remove("expanded");
-    navbarLinks.style.display = "none";
-});
-
-    </script>
     </body>
 </html>
  

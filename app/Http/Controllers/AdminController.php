@@ -675,7 +675,7 @@ class AdminController extends Controller
         $query->join('users', 'chats.user_id', '=', 'users.id');
         $query->leftJoin('chats as c2', function ($join) {
             $join->on('chats.user_id', '=', 'c2.user_id')
-                ->whereRaw('chats.created_at < c2.created_at');
+                ->whereColumn('chats.id', '<', 'c2.id');
         });
         $query->whereNull('c2.user_id');
         $query->where('chats.user_id', '!=', $receiver->id);
@@ -695,12 +695,27 @@ class AdminController extends Controller
         return view('admin.chats', compact('chats'));
     }
 
-    public function messages($sender_id)
+    public function messages($id)
     {
-        $receiver = auth()->user();
-        $messages = chat::with('Sender')->where('user_id', $sender_id)->get();
-        return view('admin.message', compact('receiver', 'messages', 'sender_id'));
+        $sender = User::findOrFail($id);
+        $messages = Chat::where('user_id', $sender->id)->orderBy('id')->get();
+
+        return view('admin.message', compact('sender', 'messages'));
     }
+
+    public function replyToMessage(Request $request, $id)
+    {
+        $sender = User::findOrFail($id);
+        $data = $request->validate(['message' => ['required', 'string', 'max:2000']]);
+        $reply = new Chat();
+        $reply->user_id = $sender->id;
+        $reply->flag = 2;
+        $reply->message = $data['message'];
+        $reply->save();
+
+        return redirect()->route('admin.messages', $sender->id);
+    }
+
     public function properties_Subscription()
     {
         $title = "Price";

@@ -1,0 +1,126 @@
+.account-desktop-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.account-desktop-toggle:focus-visible {
+    outline: 2px solid white;
+}
+
+.account-mobile-header {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .account-dashboard-navigation {
+        display: none;
+    }
+
+    .account-mobile-header {
+        position: relative;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: .75rem 1rem;
+        background: #d3111a;
+        color: white;
+    }
+
+    .account-mobile-header img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .account-mobile-menu summary {
+        padding: .5rem .75rem;
+        border: 1px solid currentColor;
+        border-radius: .375rem;
+        white-space: nowrap;
+    }
+
+    .account-mobile-menu nav {
+        position: absolute;
+        inset: 100% 0 auto;
+        max-height: min(70vh, 32rem);
+        max-height: min(70dvh, 32rem);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: .375rem 1rem;
+        background: #a90e15;
+        color: white;
+        box-shadow: 0 .5rem 1rem #0003;
+    }
+
+    .account-mobile-menu nav a,
+    .account-mobile-menu nav button {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        padding: .625rem .5rem;
+        color: white;
+        background: transparent;
+        border: 0;
+        text-align: left;
+        text-decoration: none;
+    }
+
+    .account-mobile-menu :focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+    }
+}
+
+.account-footer .footerrow > hr {
+    width: auto;
+    flex: 1 0 0;
+    margin-inline: 15px;
+}
+
+.account-dashboard {
+    clear: both;
+    overflow-wrap: anywhere;
+}
+
+.account-dashboard > .row {
+    margin-inline: 0;
+}
+
+.account-message-list {
+    max-height: min(50vh, 24rem);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.account-message-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .5rem;
+}
+
+.account-message-form label {
+    flex: 1 1 12rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.account-message-form textarea {
+    max-width: 100%;
+}
+
+.account-dashboard .profile-img > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.account-dashboard .btn.btn-warning {
+    color: #212529;
+}

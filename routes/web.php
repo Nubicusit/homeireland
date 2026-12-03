@@ -164,8 +164,7 @@ Route::get('/get_api', function()
     Route::get('/removefetchedimage', [MainController::class, 'removefetchedimage']);
      Route::get('/removefetchedimage_auto', [MainController::class, 'removefetchedimage_auto']);
     Route::get('/property-saved-delete{id}', [MainController::class, 'property_saved_delete']);
-    Route::get('/addchat', [MainController::class, 'addchat']);
-    Route::get('/chatcontents', [MainController::class, 'chatcontents']);
+    Route::post('/addchat', [MainController::class, 'addchat'])->name('panel.chat.store');
         
 
 
@@ -240,7 +239,8 @@ Route::put('/Advertisement_update/{id}', [AdminController::class, 'Advertisement
         Route::get('/property_other_details', [AdminController::class, 'property_other_details'])->name('property_other_details');
         Route::get('/edit-automobiles/{id}', [AdminController::class, 'edit_automobiles']);
         Route::get('/chats', [AdminController::class, 'chats']);
-        Route::get('/messages/{id}', [AdminController::class, 'messages']);
+        Route::get('/messages/{id}', [AdminController::class, 'messages'])->name('admin.messages');
+        Route::post('/messages/{id}', [AdminController::class, 'replyToMessage'])->name('admin.messages.reply');
         Route::get('/county', [AdminController::class, 'county'])->middleware('admin'); 
         Route::get('/delete_county/{id}', [AdminController::class, 'delete_county']);
         Route::get('/vehicle', [AdminController::class, 'vehicle'])->middleware('admin'); 

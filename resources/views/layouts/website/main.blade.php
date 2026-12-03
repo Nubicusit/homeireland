@@ -897,8 +897,8 @@ a {
               <li><a href="{{url('/filterautomobiles')}}">ALL</a></li>
               <li><a href="{{url('/filterautomobiles')}}?main_name=1">NEW</a></li>
               <li><a href="{{url('/filterautomobiles')}}?main_name=2">USED</a></li>
-              <li><a href="{{url('/filterautomobiles')}}?main_name=1">PRIVATE</a></li>
-              <li><a href="{{url('/filterautomobiles')}}?search_type=dealers">DEALERS</a></li>
+              <li><a href="{{url('/filterautomobiles')}}?seller_type=private">PRIVATE</a></li>
+              <li><a href="{{url('/filterautomobiles')}}?seller_type=dealer">DEALERS</a></li>
               <li><a href="{{url('/filterautomobiles')}}?main_name=3"> HIRE</a></li>
               <li class="mb-4 mb-lg-0"><a href="{{url('/filterautomobiles')}}?main_name=4"> NEEDED </a></li>
               <li><a href="{{url('/')}}">PROPERTY HOME</a></li>
