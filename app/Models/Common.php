@@ -32,13 +32,8 @@ class Common extends Model
     public function upload_image($path,$file)
     {
        
-                $number = rand(100,100000);
-                
-                // $imageName = time() . '.' . $file->getClientOriginalExtension();
-                $fileName = time() . $number . $file->getClientOriginalExtension();
-                $file->getClientOriginalExtension();
+                $fileName = $file->hashName();
                 $filePath = 'uploads/'.$path.'/' . $fileName;
-                $img = InterventionImage::make($file->getRealPath());
                 $img = InterventionImage::make($file->getRealPath());
                 // $width = 300;
                 // $height = 300;
@@ -82,12 +77,9 @@ class Common extends Model
     public function upload_video($path,$fileName)
     {
        
-        $timestamp = now()->format('YmdHis');
-        $extension = $fileName->getClientOriginalExtension();
-        $filename = "video_{$timestamp}.{$extension}";
-        $filePath = 'uploads/'.$path.'/' . $fileName;
-         $fileName->move(public_path('uploads/'.$path.'/'), $filename); 
-         return $filename;
+        $filename = $fileName->hashName();
+        $fileName->move(public_path('uploads/'.$path), $filename);
+        return $filename;
     }
 public function get_property($NotInArray,$status,$needed)
     {
@@ -160,126 +152,35 @@ public function get_property($NotInArray,$status,$needed)
             $properties=$query->first();
              return $properties;
     }
-    public function auto_store($request)
+    public function auto_store($request): Automobiles
     {
-    //  echo"<pre>";print_r($_GET);exit;  
-      
-      Session::forget('main_cat');
-    //   Session::forget('a_id');
-      Session::forget('property_id');
-    //   exit;
-       if(Session::has('a_id'))
-       {
-           $aid=Session::get('a_id');
-           $automobiles= Automobiles::find($aid);
-           $automobiles->user_id=auth::user()->id;
-           if($request['slot'])
-          {
-              $slot=$request['slot'];
-              $automobiles->subcription_type=$slot;
-          }
-          if(auth::user()->role=="agent")
-                {
-                    $automobiles->subcription_type=3;
-                    $purches_slot=DB::table('purchased_slot')->select('*')->where('user_id',auth::user()->id)->where('status',1)->where('payment_status',1)->orderby('slot_number','asc')->first();
-                    if($purches_slot)
-                        {
-                            $used_slot=($purches_slot->used_slot)+1;
-                            
-                        //   echo"<pre>";print_r($purches_slot);exit;
-                           if($purches_slot)
-                            {
-                                 $automobiles->subcription_type=$purches_slot->subscription_id;
-                                 $automobiles->payment_status=1;
-                            }
-                            else
-                            {
-                                 $automobiles->payment_status=0;
-                            }
-                           
-                            $status=1;
-                            
-                            if($used_slot==$purches_slot->slot_number)
-                            {
-                                $status=0;
-                            }
-                             
-                             DB::table('purchased_slot')->where('id',$purches_slot->id)->update(['used_slot'=>$used_slot,'status'=>$status]);
-        
-                        }
-                }
-        //   print_r($request['slot']);
-        //   echo$slot;exit;
-        
-       }
-       else
-       {
-          $automobiles=new Automobiles();
-          $automobiles->user_id=auth::user()->id;
-          
-          if($request['slot'])
-          {
-              $slot=$request['slot'];
-          }
-        //   print_r($request['slot']);
-        //   echo$slot;exit;
-          $automobiles->subcription_type=$slot;
-          if(auth::user()->role=="agent")
-                {
-                    $automobiles->subcription_type=3;
-                    $purches_slot=DB::table('purchased_slot')->select('*')->where('user_id',auth::user()->id)->where('status',1)->where('payment_status',1)->orderby('slot_number','asc')->first();
-                    if($purches_slot)
-                        {
-                            $used_slot=($purches_slot->used_slot)+1;
-                            
-                        //   echo"<pre>";print_r($purches_slot);exit;
-                           if($purches_slot)
-                            {
-                                 $automobiles->subcription_type=$purches_slot->subscription_id;
-                                 $automobiles->payment_status=1;
-                            }
-                            else
-                            {
-                                 $automobiles->payment_status=0;
-                            }
-                           
-                            $status=1;
-                            
-                            if($used_slot==$purches_slot->slot_number)
-                            {
-                                $status=0;
-                            }
-                             
-                             DB::table('purchased_slot')->where('id',$purches_slot->id)->update(['used_slot'=>$used_slot,'status'=>$status]);
-        
-                        }
-                }
-    //   echo"stop";exit;
-       }
-       
-       
-    
+        $automobileId = $request->session()->get('a_id');
+        $automobiles = $automobileId ? Automobiles::findOrFail($automobileId) : new Automobiles();
+
+        if (!$automobiles->exists) {
+            $automobiles->user_id = $request->user()->id;
+        }
+        if ($request->filled('slot')) {
+            $automobiles->subcription_type = $request->input('slot');
+        }
+
           if(isset($request['duration'])){$automobiles->duration=$request['duration'];}
           if(isset($request['price'])){$automobiles->price=$request['price'];}
           if(isset($request['name'])){$automobiles->aname=$request['name'];}
-          if(isset($request['brand'])){$automobiles->brand=$request['brand'];}
+          if (isset($request['brand'])) {
+              $automobiles->brand = $request['brand'] === 'other' ? ($request['other_brand'] ?? 'other') : $request['brand'];
+          }
           if(isset($request['type'])){$automobiles->type=$request['type'];}
           if(isset($request['county'])){$automobiles->county=$request['county'];}
           if(isset($request['city'])){$automobiles->city=$request['city'];}
           if(isset($request['town'])){$automobiles->town=$request['town'];}
           if(isset($request['street'])){$automobiles->street=$request['street'];}
           if(isset($request['eir_code'])){$automobiles->eir_code=$request['eir_code'];}
-        //   if(isset($request['location_show_flag'])){$automobiles->location_disp_flag=$request['location_show'];}
-        // if(isset($request['location_show'])) { $automobiles->location_disp_flag = $request['location_show'] == '1' ? 1 : 0;}
-        if (isset($request['location_show'])) {
-        $automobiles->location_disp_flag = $request['location_show'] == '1' ? 1 : 0;
-    } else {
-        $automobiles->location_disp_flag = 0;  // Set to 0 if the checkbox is not checked
-    }
-        
-          
-          
-          if(isset($request['version'])){$automobiles->version=$request['version'];}
+          if ($request->has('county')) {
+              $automobiles->location_disp_flag = $request->boolean('location_show');
+          }
+
+          if(isset($request['version'])){$automobiles->version=$request['version'] === 'other' ? ($request['other_version'] ?? 'other') : $request['version'];}
           if(isset($request['year'])){$automobiles->year=$request['year'];}
           if(isset($request['body_type'])){$automobiles->body_type=$request['body_type'];}
           if(isset($request['fuel_type'])){$automobiles->fuel_type=$request['fuel_type'];}
@@ -297,8 +198,8 @@ public function get_property($NotInArray,$status,$needed)
           
           $automobiles->save();
           
-        Session::put('a_id',$automobiles->id);
-        return back();
+        $request->session()->put('a_id', $automobiles->id);
+        return $automobiles;
     }
     public function get_auto($status="")
     {

@@ -506,7 +506,7 @@ else{
             
     {{--  next and prev end--}} 
       </section>
-      </from>
+      </form>
       </div>
       </div>
 <script>
@@ -578,33 +578,7 @@ function remove(el) {
             }
         });
         
-        const fileInputbanner = document.getElementById("fileInputbanner");
-        const imagePreviewbanner = document.getElementById("imagePreviewbanner");
-
-        fileInputbanner.addEventListener("change", function() {
-            const file = this.files[0];
-
-            if (file) {
-                const reader = new FileReader();
-
-                reader.onload = function(e) {
-                    imagePreviewbanner.src = e.target.result;
-                    imagePreviewbanner.style.display = "block";
-                };
-
-                reader.readAsDataURL(file);
-            } else {
-                imagePreviewbanner.src = "";
-                imagePreviewbanner.style.display = "none";
-            }
-        });
-         document.addEventListener('DOMContentLoaded', function() {
-   
-});
-
-
 </script>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script type="text/javascript">
    $(document).ready(function(){
  $("#newupgrade").hide();

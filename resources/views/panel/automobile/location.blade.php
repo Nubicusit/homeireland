@@ -92,7 +92,8 @@ aside
     <main>
     <h1 style="color:red">Automobiles/Location</h1>
     
-    <form method="get" action="{{url('Auto_store')}}" id="uploadForm" enctype="multipart/form-data">
+    <form method="POST" action="{{url('Auto_store')}}" id="uploadForm" enctype="multipart/form-data">
+    @csrf
                          
                          <input type="hidden" value="2" name="no" id="no">
  <!--=========================MAIN STARTS======================================-->
@@ -206,6 +207,7 @@ aside
                             
                             <!--next button end-->
                           </div>
+                      </form>
                       </main>
  <!--=========================MAIN ENDS======================================-->                                       
                      </div>

@@ -34,87 +34,54 @@ public function myprofile()
     // echo"<pre>";print_r($user);exit;
     return view('panel/myprofile',compact('user')); 
 }
- public function  myprofile_store(Request $request)
-{
-    if ($request->input('action') === 'delete') {
-        // Delete the user's profile
-        $user = User::find(Auth::id());
-        $user->verified = 0;
-        $user->save();
-        Auth::logout();
-        return redirect()->route('home')->with('success', 'Your account has been deleted.');
-    }else {
-        $user_id=Auth::user()->id;
-        $user=User::find($user_id);
-        $user->name=trim($request['name']);
-        $user->email=trim($request['email']);
-        $user->phone=trim($request['phone']);
-        $user->whatsapp=trim($request['whatsapp']);
-        $user->address=trim($request['address']);
-        $user->code=trim($request['code']);
-        $user->codew=trim($request['codew']);
-        $user->role=trim($request['role']);
-        if($request->file('image'))
-        {
-            $number = rand(100,100000);
-            $file=$request->file('image');
-            // $imageName = time() . '.' . $file->getClientOriginalExtension();
-            $fileName = time() . $number .'.'. $file->getClientOriginalExtension();
-            $filePath = 'uploads/Agent/' . $fileName;
-            $img = InterventionImage::make($file->getRealPath());
-            $img = InterventionImage::make($file->getRealPath());
-            $width = 300;
-            $height = 300;
-            $img = Image::make($file->getRealPath())->fit($width, $height);
-            $logo = Image::make(public_path('watermark/Logo.png'));
-            // Resize the logo to a suitable size
-            $logo->resize(100, 100, function ($constraint) {
+    public function myprofile_store(Request $request)
+    {
+        $user = $request->user();
+        if ($request->input('action') === 'delete') {
+            $user->status = '0';
+            $user->save();
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect('/')->with('success', 'Your account has been deactivated.');
+        }
+
+        $fields = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users')->ignore($user)],
+            'phone' => ['nullable', 'regex:/^\+?[0-9]{1,18}$/'],
+            'whatsapp' => ['nullable', 'regex:/^\+?[0-9]{1,18}$/'],
+            'address' => ['nullable', 'string', 'max:2000'],
+            'code' => ['nullable', 'regex:/^\+?[0-9]{1,6}$/'],
+            'codew' => ['nullable', 'regex:/^\+?[0-9]{1,6}$/'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,gif,webp', 'max:5120'],
+        ]);
+
+        $user->name = $fields['name'];
+        $user->email = $fields['email'];
+        $user->phone = $fields['phone'] ?? null;
+        $user->whatsapp = $fields['whatsapp'] ?? null;
+        $user->address = $fields['address'] ?? null;
+        $user->code = $fields['code'] ?? 0;
+        $user->codew = $fields['codew'] ?? null;
+        if ($file = $request->file('image')) {
+            $filename = $file->hashName();
+            $image = Image::make($file->getRealPath())->fit(300, 300);
+            $logo = Image::make(public_path('watermark/Logo.png'))->resize(100, 100, function ($constraint) {
                 $constraint->aspectRatio();
             });
-            // Create a canvas for the watermark
-            $watermarkWidth = $logo->width();
-            $watermarkHeight = $logo->height() + 50; // Additional space for text
-            $watermark = Image::canvas($watermarkWidth, $watermarkHeight);
-            // Insert the logo into the canvas
-            $watermark->insert($logo, 'top');
-            // Insert the watermark into the center of the image
-            $fontSize = 15; // GD internal font size
-            // Insert watermark text
-            $watermark->text('', $watermarkWidth / 2, $logo->height() + 30, function($font) {
-                $font->file(null); // No file needed for internal font
-                $font->size(12);
-                $font->color('#ffffff');
-                $font->align('center');
-                $font->valign('top');;
-            });
-            $img->insert($watermark, 'center');
-            $img->save(public_path($filePath));
-            if($fileName)
-            {
-                // $image_path =asset("uploads/Agent/{$user->image}");
-                if($user->image){
-                    //  unlink(public_path('uploads/Agent/'.$user->image)) ;
-                    // unlink($image_path);
-                }
-                $user->image=$fileName;
-            }
-            else
-            {
-                $user->image=$user->image;
-                return redirect()->back()->withErrors(['image' => 'Invalid image upload']);
-            }
+            $image->insert($logo, 'center')->save(public_path('uploads/Agent/'.$filename));
+            $user->image = $filename;
         }
-        $status= $user->save();
-        if($status)
-        {
-            return redirect()->back()->with('success','Updated Successfully!');
+
+        if ($user->save()) {
+            return back()->with('success', 'Updated Successfully!');
         }
-        else
-        {
-            return redirect()->back()->with('fail','Something Went wrong Please  try again.');
-        }
+
+        return back()->with('fail', 'Your profile could not be saved. Please try again.');
     }
-}
+
      public function devtest()
      {
          return view('devtest');
@@ -159,12 +126,11 @@ public function myprofile()
         
       return view('panel.property',compact('randomstring'));  
     }
-        public function addslots()
+    public function addslots()
     {
-        $randomstring = Str::random(10);
-      return view('panel.slots.slots',compact('randomstring'));  
+        return view('panel.slots.slots');
     }
-    
+
     public function editproperties($id)
     {
      $data = Property::findOrFail($id);
@@ -334,76 +300,67 @@ public function myprofile()
      
      
     public function store_slots(Request $request)
-     {
-        if($request['slot_id'] == NULL)
-        {
-           $slot = new ParkingSlot(); 
-                   $one=$slot->id + 100;
-        $two=str_pad($one, 7, '0', STR_PAD_LEFT);
-        $unique_id='SLO-'.$two;  
-        $slot->unique_id=$unique_id;  
-        $slot->latitude=$request['latitude'];
-        $slot->longitude=$request['longitude'];  
-        }
-        else
-        {
-         $id=$request['slot_id'];
-         $slot = ParkingSlot::findOrFail($id);
-         abort_unless((int) $slot->user_id === (int) Auth::id() || Auth::user()->isAdmin(), 403);
-        }
-    
-        if (!$slot->exists) {
-            $slot->user_id = Auth::id();
-        }
-        $slot->slot_type=$request['propertyType'];
-        
-        $slot->post_in_language=$request['post_in_language'];
-        $slot->building_name=$request['building_name'];
-        
-        $slot->landmark=$request['landmark'];
-        $slot->province=$request['province'];
-        
-        $slot->banner_image=$request['banner_image'];
-        
-        $slot->area=$request['area'];
-        $slot->street=$request['street'];
-        $slot->town=$request['town'];
-        
-        $slot->district=$request['district'];
-        $slot->state=$request['state'];
-        $slot->country=$request['country'];
-        
-        $slot->email=$request['email'];
-        $slot->phone=$request['phone'];
-        
-        $slot->transaction_type=$request['transaction_type'];
-        $slot->ownership_type=$request['ownership_type'];
-        
-        $slot->display_price=$request['display_price'];
-        $slot->price=$request['price'];
-        $slot->plot_area=$request['plot_area'];
-        $slot->plot_area_unit=$request['plot_area_unit'];
-        $slot->status='inactive';
-        if(isset($request->list_image))
-{
-    $image = $request->file('list_image');
-    $imageName = time() . '.' . $image->getClientOriginalExtension();
-    $image->move(public_path('uploads/slots'), $imageName);    
-    $slot->image=$imageName;
-}
-$slot->save();
+    {
+        $fields = $request->validate([
+            'slot_id' => ['nullable', 'integer'],
+            'property_type' => ['nullable', 'string', 'max:100'],
+            'transaction_type' => ['nullable', 'in:Sell,Rent'],
+            'ownership_type' => ['nullable', 'in:Single,Joint,Trust,Other'],
+            'province' => ['nullable', 'string', 'max:255'],
+            'area' => ['nullable', 'string', 'max:255'],
+            'street' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:2000'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'price' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'plot_area' => ['nullable', 'string', 'max:255'],
+            'plot_area_unit' => ['nullable', 'string', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'list_image' => ['nullable', 'image', 'mimes:jpeg,png,gif,webp', 'max:5120'],
+            'banner_image' => ['nullable', 'image', 'mimes:jpeg,png,gif,webp', 'max:5120'],
+        ]);
 
- Session::put('success','done');
-        if($request['slot_id'] == NULL)
-        {
-            
-          return redirect('/panel/edit-slots/'.$slot->id);
+        $id = $fields['slot_id'] ?? null;
+        $slot = $id ? ParkingSlot::findOrFail($id) : new ParkingSlot();
+        if ($id) {
+            abort_unless((int) $slot->user_id === (int) $request->user()->id || $request->user()->isAdmin(), 403);
+        } else {
+            $slot->user_id = $request->user()->id;
+            $slot->status = 'inactive';
+            $slot->country = 'Ireland';
         }
-        else
-        {
-           return back(); 
+        foreach (['transaction_type', 'ownership_type', 'province', 'area', 'street', 'email', 'phone',
+            'price', 'description', 'plot_area', 'plot_area_unit', 'latitude', 'longitude'] as $column) {
+            if (array_key_exists($column, $fields)) {
+                $slot->{$column} = $fields[$column];
+            }
         }
-     }
+        if (array_key_exists('property_type', $fields)) {
+            $slot->slot_type = $fields['property_type'];
+        }
+        if (array_key_exists('address', $fields)) {
+            $slot->full_address = $fields['address'] ?: implode(', ', array_filter([$slot->street, $slot->area, $slot->province]));
+        }
+        foreach (['list_image' => 'image', 'banner_image' => 'banner_image'] as $input => $column) {
+            if ($file = $request->file($input)) {
+                $fileName = $file->hashName();
+                $file->move(public_path('uploads/slots'), $fileName);
+                $slot->{$column} = $fileName;
+            }
+        }
+
+        DB::transaction(function () use ($slot) {
+            $slot->save();
+            if (!$slot->unique_id) {
+                $slot->unique_id = 'SLO-'.str_pad((string) ($slot->id + 99), 7, '0', STR_PAD_LEFT);
+                $slot->save();
+            }
+        });
+
+        return redirect('/panel/edit-slots/'.$slot->id)->with('success', 'Parking listing saved.');
+    }
      public function property_delete($id)
      {
         $property = Property::findOrFail($id);
@@ -660,17 +617,22 @@ $slot->save();
      {
         dd('sdf');
      }
-     public function addautomobiles(Request $request)
-     {
-         return view('panel.automobile.index');
-     }
-          public function editautomobiles($id)
-     {
-        $data = Automobiles::findOrFail($id);
-        $this->authorize('update', $data);
-         return view('panel.automobile.index',compact('data'));
-     }
-     
+    public function addautomobiles(Request $request)
+    {
+        $this->authorize('create', Automobiles::class);
+        $request->session()->forget('a_id');
+
+        return redirect()->route('Auto_Location');
+    }
+
+    public function editautomobiles($id)
+    {
+        $automobile = Automobiles::findOrFail($id);
+        $this->authorize('update', $automobile);
+
+        return redirect()->route('Auto_Location', ['edit_id' => $automobile->id]);
+    }
+
      public function store_automobiles(Request $request)
      {
   

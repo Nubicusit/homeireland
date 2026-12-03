@@ -45,7 +45,7 @@
 </head>
 <body>
     <h1>User Report</h1>
-    <p><strong>Total Amount (All Users):</strong> €{{ $totalAmount }}</p>
+    <p><strong>Total for matching orders</strong> €{{ $totalAmount }}</p>
     
     <table>
         <thead>

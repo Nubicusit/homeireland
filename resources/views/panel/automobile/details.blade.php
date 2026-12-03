@@ -114,7 +114,8 @@ aside
     <main>
     <h1 style="color:red">Automobiles/Details</h1>
     
-    <form method="get" action="{{url('Auto_store')}}" >
+    <form method="POST" action="{{url('Auto_store')}}" >
+    @csrf
                          
                          <input type="hidden" value="3" name="no" id="no">
  <!--=========================MAIN STARTS======================================-->
@@ -141,18 +142,20 @@ aside
                               </div>
                                <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 input-Div">
                                   <section style="display:flex;flex-direction:column;">
-                                      <label style="padding-bottom:5px;padding-left:1px;">Make</label>
-                                        <div id="make-container">
-                                            <select name="brand" class="form-control" id="makeSelect" required>
-                                                <option value="">--Select--</option>
-                                                @foreach($filter_arr[2] as $type)
-                                                    <option value="{{ $type->brand_name }}" {{ ($data->brand == $type->id) ? 'selected' : '' }}>
-                                                        {{ $type->brand_name }}
-                                                    </option>
-                                                @endforeach
-                                                <option value="other" {{ isset($data) && $data->version == 'other' ? 'selected' : '' }}>Others</option>
-                                            </select>
-                                        </div>
+                                      <label for="makeSelect">Make</label>
+                                      @php($customMake = !$make && $data->brand && $data->brand !== '0')
+                                      <select name="brand" class="form-control" id="makeSelect" required>
+                                          <option value="">Select make</option>
+                                          @foreach($filter_arr[2] as $brand)
+                                              <option value="{{ $brand->brand_name }}" @selected($make?->id === $brand->id)>
+                                                  {{ $brand->brand_name }}
+                                              </option>
+                                          @endforeach
+                                          <option value="other" @selected($customMake)>Other</option>
+                                      </select>
+                                      <input type="text" class="form-control" name="other_brand" id="otherMakeInput"
+                                             aria-label="Other make" value="{{ $customMake ? $data->brand : '' }}"
+                                             @if(!$customMake) hidden disabled @else required @endif>
                                     </section>
                               </div>
                           </div>
@@ -160,25 +163,29 @@ aside
                           <div class="row">
                               <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 input-Div ">
                                   <section style="display:flex;flex-direction:column;" required>
-                                      <label style="padding-bottom:5px;padding-left:1px;">Model</label>
-                                     <select class="form-select form-select-lg" name="version" id="brand_model" required>
-                                        <option value="">--Select Make--</option>
-                                    </select>
-                                    
-                                    <input type="text" class="form-control" name="other_version" id="otherVersionInput" placeholder="Enter other model" style="display:none;">
-
-                                
-                            </select>
-                                    
-                
-                                
-                              </div>
-                               <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 input-Div">
-                                 <section style="display:flex;flex-direction:column;">
-                                       <label style="padding-bottom:5px;padding-left:1px;">Year</label>
-                                    <input class="form-control valid " min="0"  oninput="this.value = Math.abs(this.value)" type="number" value="{{isset($data)?$data->year:''}}" required data-gmap-addr-donator="0" id="street" 
-                                     name="year" data-gtm-form-interact-field-id="0" placeholder="year"aria-invalid="false">
+                                      <label for="brand_model">Model</label>
+                                      @php($customModel = $data->version && !$models->contains('model_name', $data->version))
+                                      <select class="form-select form-select-lg" name="version" id="brand_model" required>
+                                          <option value="">Select model</option>
+                                          @foreach($models as $model)
+                                              <option value="{{ $model->model_name }}" @selected($data->version === $model->model_name)>
+                                                  {{ $model->model_name }}
+                                              </option>
+                                          @endforeach
+                                          <option value="other" @selected($customModel || $customMake)>Other</option>
+                                      </select>
+                                      <input type="text" class="form-control" name="other_version" id="otherVersionInput"
+                                             aria-label="Other model" value="{{ $customModel ? $data->version : '' }}"
+                                             @if(!$customModel && !$customMake) hidden disabled @else required @endif>
+                                      <span id="vehicle-select-feedback" role="status"></span>
                                   </section>
+                              </div>
+                          </div>
+                          <div class="row">
+                              <div class="col-md-6 input-Div">
+                                  <label for="vehicle-year">Year</label>
+                                  <input class="form-control" type="number" min="1886" max="{{ now()->year + 1 }}"
+                                         id="vehicle-year" name="year" value="{{ old('year', $data->year) }}">
                               </div>
                           </div>
                           <!--row 2-->
@@ -346,7 +353,7 @@ aside
                               <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 input-Div">
                                   <section style="display:flex;flex-direction:column">
                                       <label style="padding-bottom:5px;padding-left:1px;">Price&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
-                                     <input class="form-control valid" type="number" min="0"  oninput="this.value = Math.abs(this.value)" value="{{isset($data)?$data->price:''}}" required data-gmap-addr-donator="0" id="owners" name="price"placeholder="Price" data-gtm-form-interact-field-id="0" aria-invalid="false">
+                                     <input class="form-control valid" type="number" min="0" value="{{isset($data)?$data->price:''}}" required data-gmap-addr-donator="0" id="price" name="price"placeholder="Price" data-gtm-form-interact-field-id="0" aria-invalid="false">
                                   </section>
                               </div>
                                
@@ -471,6 +478,7 @@ aside
                             
                             <!--next button end-->
                           </div>
+                      </form>
                       </main>
  <!--=========================MAIN ENDS======================================-->                                       
                      </div>
@@ -494,8 +502,6 @@ aside
  
     </main>
 </div>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function () {
     function toggleBikeFields() {
@@ -513,70 +519,80 @@ $(document).ready(function () {
     
     toggleBikeFields();
 
-    $(document).on('change', '#vehicleSelect', function () {
-        toggleBikeFields();
-        const selectedVehicle = $(this).val();
-        if (selectedVehicle) {
-            const csrfToken = $('meta[name="csrf-token"]').attr('content');
-            $.ajax({
-                method: 'POST',
-                url: "{{ url('/get_vehicle_brands') }}",
-                data: { vehicle_name: selectedVehicle },
-                headers: { 'X-CSRF-TOKEN': csrfToken },
-                success: function (data) {
-                    $('#makeSelect').html('<option value="">--Select--</option>' + data + '<option value="other">Others</option>');
-                    $('#brand_model').html('<option value="">--Select Make--</option>');
-                }
-            });
-        } else {
-            $('#makeSelect').html('<option value="">--Select--</option><option value="other">Others</option>');
-            $('#brand_model').html('<option value="">--Select Make--</option>');
-        }
-    });
+    const vehicle = $('#vehicleSelect');
+    const make = $('#makeSelect');
+    const model = $('#brand_model');
+    const otherMake = $('#otherMakeInput');
+    const otherModel = $('#otherVersionInput');
+    const feedback = $('#vehicle-select-feedback');
+    const csrfToken = $('meta[name="csrf-token"]').attr('content');
+    let makeRequest;
+    let modelRequest;
 
-    if ($('#brand_model').val() === 'other') {
-        $('#brand_model').hide();
-        $('#otherVersionInput').show().attr('required', true);
+    function toggleOther(input, selected) {
+        input.prop({hidden: !selected, disabled: !selected, required: selected});
     }
 
-    $(document).on('change', '#makeSelect', function () {
-        const selected = $(this).val();
+    function clearModels() {
+        model.empty().append(new Option('Select model', ''), new Option('Other', 'other'));
+        toggleOther(otherModel, false);
+    }
 
-        if (selected === 'other') {
-            $('#make-container').html(`
-                <input type="text" class="form-control" name="brand" id="brandInput" placeholder="Enter Make" required />
-            `);
-            $('#brand_model').hide();
-            $('#otherVersionInput').show().attr('required', true);
-        } else {
-            const csrfToken = $('meta[name="csrf-token"]').attr('content');
-
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken
-                }
-            });
-
-            $.ajax({
-                method: 'POST',
-                url: "{{ url('/get_brand_model') }}",
-                data: { brand_name: selected },
-                success: function (data) {
-                    $('#brand_model').html(data + '<option value="other">Others</option>').show();
-                    $('#otherVersionInput').hide().removeAttr('required');
-                }
-            });
+    vehicle.on('change', function () {
+        toggleBikeFields();
+        makeRequest?.abort();
+        modelRequest?.abort();
+        feedback.text('');
+        clearModels();
+        toggleOther(otherMake, false);
+        make.empty().append(new Option('Select make', ''), new Option('Other', 'other'));
+        if (!vehicle.val()) {
+            return;
         }
+        makeRequest = $.ajax({
+            method: 'POST',
+            url: @json(route('get_vehicle_brands')),
+            data: {vehicle_name: vehicle.val()},
+            headers: {'X-CSRF-TOKEN': csrfToken},
+            success: function ({brands}) {
+                make.children().last().before(brands.map(brand => new Option(brand.brand_name, brand.brand_name)));
+            },
+            error: function (_, status) {
+                if (status !== 'abort') feedback.text('Makes could not be loaded. Select Other to enter a make.');
+            }
+        });
     });
 
-    $(document).on('change', '#brand_model', function () {
-        if ($(this).val() === 'other') {
-            $(this).hide();
-            $('#otherVersionInput').show().attr('required', true);
-        } else {
-            $('#otherVersionInput').hide().removeAttr('required');
+    make.on('change', function () {
+        modelRequest?.abort();
+        feedback.text('');
+        clearModels();
+        toggleOther(otherMake, make.val() === 'other');
+        if (make.val() === 'other') {
+            model.val('other').trigger('change');
+            return;
         }
+        if (!make.val()) {
+            return;
+        }
+        modelRequest = $.ajax({
+            method: 'POST',
+            url: @json(route('get_brand_model')),
+            data: {brand_name: make.val()},
+            headers: {'X-CSRF-TOKEN': csrfToken},
+            success: function ({models}) {
+                model.children().last().before(models.map(item => new Option(item.model_name, item.model_name)));
+            },
+            error: function (_, status) {
+                if (status !== 'abort') feedback.text('Models could not be loaded. Select Other to enter a model.');
+            }
+        });
     });
+
+    model.on('change', function () {
+        toggleOther(otherModel, model.val() === 'other');
+    });
+
 });
 
 </script>

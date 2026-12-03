@@ -245,7 +245,7 @@
                                   <div class="widget-content-left mr-3">
                                     <div class="widget-content-left">
 
-                                      <img width="100" src="{{ asset('/uploads/automobiles/' . $automobile->main_image) }}" alt="">
+                                      <img width="100" src="{{ asset($automobile->main_image ? 'uploads/automobiles/'.$automobile->main_image : 'website/images/caravatar.png') }}" alt="">
 
                                     </div>
                                   </div>
@@ -496,7 +496,6 @@
     </div>
   </div>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
   <script type="text/javascript">
     $(document).on('input', '.make_featured', function () {
@@ -527,10 +526,6 @@
   </script>
 
   <script>
-    $(function () {
-      $('[data-toggle="popover"]').popover()
-    })
-
     $(document).on('click', '.edits', function () {
       //var itemvalue = $(this).val();
       var idvalue = $(this).closest('.datas').find('.prodid').val();
@@ -546,9 +541,6 @@
 
 
       //var itemvalue = $(this).closest('.datas').find('.prodname').val();
-      alert(itemvalue);
-      $('#productname').val(_this.find('.prodname').text());
-      $('#productprice').val(_this.find('.prodprice').text());
       ;
     })
     $(document).on('click', '.delete', function () {
@@ -566,29 +558,9 @@
 
 
       //var itemvalue = $(this).closest('.datas').find('.prodname').val();
-      alert(itemvalue);
-      $('#productname').val(_this.find('.prodname').text());
-      $('#productprice').val(_this.find('.prodprice').text());
       ;
     })
   </script>
 
-  <script type="text/javascript">
 
-    $(document).ready(function () {
-      // This WILL work because we are listening on the 'document', 
-      // for a click on an element with an ID of #test-element
-      $(document).on("click", ".edits", function () {
-        alert("click bound to document listening for #test-element");
-      });
-      $(document).on('click', '.edits', function () {
-        alert('hh');
-        var _this = $(this).parents('tr');
-
-        $('#productname').val(_this.find('.productname').text());
-        $('#productprice').val(_this.find('.productprice').text());
-      });
-
-
-  </script>
 @endsection

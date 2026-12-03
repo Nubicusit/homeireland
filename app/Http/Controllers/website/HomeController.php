@@ -579,7 +579,7 @@ class HomeController extends Controller
 
         $output = "<option value=''>--Select Model--</option>";
         foreach ($models as $type) {
-            $output .= "<option value='" . $type->model_name . "'>" . $type->model_name . "</option>";
+            $output .= "<option value='" . e($type->model_name) . "'>" . e($type->model_name) . "</option>";
         }
 
         if ($request->ajax() || $request->wantsJson()) {
@@ -609,7 +609,7 @@ class HomeController extends Controller
 
         $output = "<option value=''>--Select Brand--</option>";
         foreach ($brands as $type) {
-            $output .= "<option value='" . $type->brand_name . "'>" . $type->brand_name . "</option>";
+            $output .= "<option value='" . e($type->brand_name) . "'>" . e($type->brand_name) . "</option>";
         }
 
         if ($request->ajax() || $request->wantsJson()) {

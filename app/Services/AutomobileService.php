@@ -50,7 +50,10 @@ class AutomobileService implements AutomobileServiceInterface
             $typeRow = DB::table('type_automobiles')->where('id', $request->input('vehicle'))->first();
             if ($typeRow) {
                 if (in_array('aname', $columns, true)) {
-                    $query->where('aname', $typeRow->auto_name);
+                    $query->where(function ($query) use ($typeRow) {
+                        $query->where('aname', $typeRow->auto_name)
+                            ->orWhere(fn ($legacy) => $legacy->whereNull('aname')->where('main_cat', $typeRow->id));
+                    });
                 } else {
                     $query->where('main_cat', $typeRow->id);
                 }
@@ -64,7 +67,7 @@ class AutomobileService implements AutomobileServiceInterface
         if ($request->filled('brand')) {
             $brandRow = DB::table('brand')->where('id', $request->input('brand'))->first();
             if ($brandRow) {
-                $query->where('brand', in_array('aname', $columns, true) ? $brandRow->brand_name : $brandRow->id);
+                $query->whereIn('brand', [$brandRow->brand_name, (string) $brandRow->id]);
             }
         }
 
@@ -72,7 +75,7 @@ class AutomobileService implements AutomobileServiceInterface
             $modelRow = DB::table('brand_model')->where('id', $request->input('modal'))->first();
             if ($modelRow) {
                 if (in_array('modal', $columns, true)) {
-                    $query->where('modal', $modelRow->id);
+                    $query->where(fn ($query) => $query->where('modal', $modelRow->id)->orWhere('version', $modelRow->model_name));
                 } else {
                     $query->where(in_array('model', $columns, true) ? 'model' : 'version', $modelRow->model_name);
                 }

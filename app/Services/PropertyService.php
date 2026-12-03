@@ -272,7 +272,12 @@ class PropertyService implements PropertyServiceInterface
         if (Schema::hasTable('parking_slots')) {
             $query = ParkingSlot::query()->whereIn('status', ['active', '1']);
             if (!empty($parkingCat) && Schema::hasColumn('parking_slots', 'transaction_type')) {
-                $query->where('transaction_type', $parkingCat);
+                $query->where(function ($query) use ($parkingCat) {
+                    $query->where('transaction_type', $parkingCat);
+                    if ($parkingCat === 'Rent') {
+                        $query->orWhereNull('transaction_type');
+                    }
+                });
             }
             if ($city !== '') {
                 $query->where(function ($query) use ($city) {

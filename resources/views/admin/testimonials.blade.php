@@ -177,7 +177,6 @@
 
 
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script type="text/javascript">
     $(document).on('click','.edits',function(){
         
@@ -193,10 +192,6 @@
     });
 </script>
  <script>
-     $(function () {
-  $('[data-toggle="popover"]').popover()
-})
-
      $(document).on('click','.edits',function(){
      //var itemvalue = $(this).val();
      var idvalue = $(this).closest('.datas').find('.prodid').val();
@@ -212,9 +207,6 @@
 
 
   //var itemvalue = $(this).closest('.datas').find('.prodname').val();
-alert(itemvalue);
-$('#productname').val(_this.find('.prodname').text());
-$('#productprice').val(_this.find('.prodprice').text());
      ;
      })
       $(document).on('click','.delete',function(){
@@ -232,9 +224,6 @@ $('#productprice').val(_this.find('.prodprice').text());
 
 
   //var itemvalue = $(this).closest('.datas').find('.prodname').val();
-alert(itemvalue);
-$('#productname').val(_this.find('.prodname').text());
-$('#productprice').val(_this.find('.prodprice').text());
      ;
      })
  </script>

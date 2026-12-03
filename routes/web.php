@@ -35,16 +35,16 @@ Route::get('/log', function(){
 // ================Automobile sections========================
 Route::get('/view_automobile', [AutomobilesController::class, 'view_automobile'])->name('view_automobile');
 Route::get('/Automobiles', [AutomobilesController::class, 'index'])->name('Automobiles');
-Route::get('/Auto_Location', [AutomobilesController::class,'Location'])->name('Auto_Location');
-Route::get('/Auto_store', [AutomobilesController::class,'Auto_store'])->name('Auto_store');
-Route::post('/Auto_media_store', [AutomobilesController::class,'Auto_media_store'])->name('Auto_media_store');
+Route::get('/Auto_Location', [AutomobilesController::class,'Location'])->middleware('auth')->name('Auto_Location');
+Route::match(['get', 'post'], '/Auto_store', [AutomobilesController::class,'Auto_store'])->middleware('auth')->name('Auto_store');
+Route::post('/Auto_media_store', [AutomobilesController::class,'Auto_media_store'])->middleware('auth')->name('Auto_media_store');
 Route::get('/Auto_single/{id?}', [AutomobilesController::class,'Auto_single'])->whereNumber('id')->name('Auto_single');
 Route::get('/Auto_search', [AutomobilesController::class,'Auto_search'])->name('Auto_search');
 Route::get('/Auto_delete{id}', [AutomobilesController::class,'Auto_delete'])->middleware('auth')->name('Auto_delete');
-Route::get('/Auto_pay_now{id}', [AutomobilesController::class,'Auto_pay_now'])->name('Auto_pay_now');
-Route::get('/scheam_auto', [AutomobilesController::class,'scheam_auto'])->name('scheam_auto');
-Route::get('/add/automobile/needed', [AutomobilesController::class,'addAutomobileNeeded'])->name('AddAutomobileNeeded');
-Route::get('/upgrade_featured_auto', [AutomobilesController::class, 'upgrade_featured_auto'])->name('upgrade_featured_auto');
+Route::get('/Auto_pay_now{id}', [AutomobilesController::class,'Auto_pay_now'])->middleware('auth')->name('Auto_pay_now');
+Route::get('/scheam_auto', [AutomobilesController::class,'scheam_auto'])->middleware('auth')->name('scheam_auto');
+Route::get('/add/automobile/needed', [AutomobilesController::class,'addAutomobileNeeded'])->middleware('auth')->name('AddAutomobileNeeded');
+Route::get('/upgrade_featured_auto', [AutomobilesController::class, 'upgrade_featured_auto'])->middleware('auth')->name('upgrade_featured_auto');
 // ============================================================================================================================
 Route::get('/test', [HomeController::class,'test'])->name('test');
 Route::get('/HomeLogout', [HomeController::class,'HomeLogout'])->name('HomeLogout');

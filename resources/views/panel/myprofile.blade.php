@@ -303,10 +303,17 @@ background-color: red;
         <div class="row">
             <div class="col-md-4 col-md-offset-4 col-sm-6 col-xs-12 profile-badge">
                 
-                <form action="myprofile_store" method="post" enctype="multipart/form-data">
+                <form action="{{ route('myprofile_store') }}" method="post" enctype="multipart/form-data">
                     @csrf
-                    <!-- Hidden input to differentiate between save and delete actions -->
-                    <input type="hidden" name="action" id="action" value="save">
+                    @if($errors->any())
+                        <div class="alert alert-danger" role="alert">
+                            <ul class="mb-0">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 <div class="profile-pic">
                 @if($user->image=="")
                         <img alt="User Pic"  src="{{asset('uploads/Agent/demo.png')}}"id="profile-image1" height="200px" width="230px">
@@ -323,39 +330,39 @@ background-color: red;
                   
 
 
-                    <label for="Fname"> Upload Logo/Personal Image</label>
+                    <label for="profile-image-upload"> Upload Logo/Personal Image</label>
                     <br><br><br>
                     <label for="Fname"> Name/Company Name</label>
-                    <input type="text" class="form-control" id="Fname" placeholder="Enter First Name"  required name="name" value="{{isset($user)?$user->name:''}}">
+                    <input type="text" class="form-control" id="Fname" placeholder="Enter First Name"  required name="name" value="{{ old('name', $user->name) }}">
                   </div>
 
                   <div class="form-group">  
-                    <label for="Lname">Role</label>
-                    <input type="text" class="form-control" id="Fname" placeholder="Enter First Name" name="role" value="{{isset($user)?$user->role:''}}" readonly>
+                    <label for="role">Role</label>
+                    <input type="text" class="form-control" id="role" value="{{isset($user)?$user->role:''}}" readonly>
                   </div>
 
                   <div class="form-group">  
-                    <label for="mobile">Mobile Number</label><br>
+                    <label for="phone">Mobile Number</label><br>
                     <div style="display:flex">
-            <input type="tel" id="phoneNumberInput" name="code"placeholder="+353" size="1"  required style="border: 1px solid rgb(221, 221, 221);color:black;font-size:10px" value="{{isset($user)?$user->code:''}}">
-                    <input type="text" class="form-control" size="60" id="phone" placeholder="Enter Mobile Number" name="phone" required  value="{{isset($user)?$user->phone:''}}">
+            <input type="tel" id="phoneNumberInput" name="code"placeholder="+353" size="1"  required style="border: 1px solid rgb(221, 221, 221);color:black;font-size:10px" value="{{ old('code', $user->code) }}">
+                    <input type="text" class="form-control" size="60" id="phone" placeholder="Enter Mobile Number" name="phone" required  value="{{ old('phone', $user->phone) }}">
                   </div>
                 </div>
                 <div class="form-group">  
-                    <label for="mobile">Whats app Number</label><br>
+                    <label for="whatsappNo1">WhatsApp Number</label><br>
                     <div style="display:flex">
-                       <input type="tel" id="phoneNumberInput" name="codew"placeholder="+353" size="1" style="border: 1px solid rgb(221, 221, 221);color:black;font-size:10px"  value="{{isset($user)?$user->codew:''}}">
-                       <input type="text" class="form-control" size="60" id="whatsappNo1" placeholder="Enter Mobile Number" name="whatsapp"  value="{{isset($user)?$user->whatsapp:''}}" >
+                       <input type="tel" id="whatsappCountryCode" name="codew"placeholder="+353" size="1" style="border: 1px solid rgb(221, 221, 221);color:black;font-size:10px"  value="{{ old('codew', $user->codew) }}">
+                       <input type="text" class="form-control" size="60" id="whatsappNo1" placeholder="Enter Mobile Number" name="whatsapp"  value="{{ old('whatsapp', $user->whatsapp) }}" >
                     </div>
                 </div>
                 
                 <div class="form-group">  
                     <label for="email">Email ID</label>
-                    <input type="varchar" class="form-control" id="email" placeholder="Enter Mail " name="email" value="{{isset($user)?$user->email:''}}" required>
+                    <input type="email" class="form-control" id="email" placeholder="Enter Mail " name="email" value="{{ old('email', $user->email) }}" required>
                   </div>
                 <div class="form-group">
-                    <label for="age"> Address</label>
-                    <input type="int" class="form-control" id="age" placeholder="Enter Age" name="address" value="{{isset($user)?$user->address:''}}" required>
+                    <label for="address"> Address</label>
+                    <input type="text" class="form-control" id="address" placeholder="Enter address" name="address" value="{{ old('address', $user->address) }}" required>
                     </div>
 
 
@@ -363,8 +370,10 @@ background-color: red;
                         <button type="submit" style="background-color: #d3111a;color: #fff;width: 200px; height: 50px; padding: 10px; border-radius: 12px;">
                             <h3 style="color: #fff; margin: 0; font-size: unset; font-weight: 600;">SAVE</h3>
                         </button>
-                        <button type="submit" style="background-color: #d3111a;color: #fff;width: 200px; height: 50px; padding: 10px; border-radius: 12px;">
-                            <h3 style="color: #fff; margin: 0; font-size: unset; font-weight: 600;" onclick="setDeleteAction()">DELETE MY ACCOUNT</h3>
+                        <button type="submit" name="action" value="delete" formnovalidate
+                                onclick="return confirm('Deactivate your HomeIreland account?')"
+                                style="background-color: #d3111a;color: #fff;width: 200px; height: 50px; padding: 10px; border-radius: 12px;">
+                            Deactivate account
                         </button>
                   </div>
 
@@ -375,12 +384,7 @@ background-color: red;
  </div></div>
             
             
-    <script>
-        function setDeleteAction() {
-            // Set the hidden input value to 'delete' when the delete button is clicked
-            document.getElementById('action').value = 'delete';
-        }
-    </script>
+
             <!--==========image preview ends===================-->
     <div class="row ">
         

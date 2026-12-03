@@ -143,7 +143,15 @@ class PropertysController extends Controller
             $listing = Automobiles::findOrFail($id);
             $this->authorize('update', $listing);
             $category = 'automobiles';
-            $plan = PropertySubscription::findOrFail($listing->subcription_type);
+            if ($request->filled('slot')) {
+                $allowedPlans = $listing->main_id === null ? '8,9' : '1,2';
+                $selected = $request->validate(['slot' => ['required', 'integer', 'in:'.$allowedPlans]])['slot'];
+            }
+            $plan = PropertySubscription::findOrFail($selected ?? $listing->subcription_type);
+            if (isset($selected)) {
+                $listing->subcription_type = $plan->id;
+                $listing->save();
+            }
             $session->forget(['main_cat', 'property_id']);
         } elseif ($id = $session->get('property_id')) {
             $listing = Property::findOrFail($id);
@@ -234,21 +242,14 @@ class PropertysController extends Controller
     }
     public function myslots()
     {
-        Session::forget('main_cat');
-        Session::forget('property_id');
-        Session::forget('category');
-        Session::forget('category_id');
-        Session::forget('amount');
-        Session::forget('oid');
-        Session::forget('a_id');
-        $property_id = Session::get('property_id');
-        $data = Property::find($property_id);
+        Session::forget(['main_cat', 'property_id', 'category', 'category_id', 'amount', 'oid', 'a_id']);
 
-        $Purchased_slot = Purchased_slot::
-            join('property_subscription', 'property_subscription.id', '=', 'purchased_slot.subscription_id')
-            ->where('user_id', auth::user()->id)->get();
-        $PropertySubscription = PropertySubscription::all();
-        return view('panel.property.myslots', compact('PropertySubscription', 'Purchased_slot', 'data'));
+        $Purchased_slot = Purchased_slot::join('property_subscription', 'property_subscription.id', '=', 'purchased_slot.subscription_id')
+            ->where('user_id', auth()->id())
+            ->get();
+        $slotPlans = PropertySubscription::whereIn('id', [3, 4, 5])->orderBy('id')->get();
+
+        return view('panel.property.myslots', compact('slotPlans', 'Purchased_slot'));
     }
 
     public function media()

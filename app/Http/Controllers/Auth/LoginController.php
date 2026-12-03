@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
-use App\Models\Common;
+use Illuminate\Http\Request;
 class LoginController extends Controller
 {
     /*
@@ -28,6 +28,13 @@ class LoginController extends Controller
      */
 
     protected $redirectTo = RouteServiceProvider::HOME;
+
+    protected function credentials(Request $request): array
+    {
+        return $request->only($this->username(), 'password') + [
+            fn ($query) => $query->where('status', '!=', '0'),
+        ];
+    }
 
     /**
      * Create a new controller instance.

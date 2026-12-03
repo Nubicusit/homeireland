@@ -705,7 +705,7 @@ class AdminController extends Controller
     {
         $title = "Price";
         $PropertySubscription = PropertySubscription::all();
-        $payment_mode = PropertySubscription::find(1)->payment_mode;
+        $payment_mode = $PropertySubscription->firstWhere('id', 1)?->payment_mode ?? $PropertySubscription->first()?->payment_mode ?? 0;
         return view('admin.properties_subscription', compact('PropertySubscription', 'title', 'payment_mode'));
     }
     public function property_subscribe_edit($id)
@@ -743,9 +743,8 @@ class AdminController extends Controller
     }
     public function payment_mode_save(Request $request)
     {
-        $title = "Price";
-        echo $id = $_POST['pmode'];
-        PropertySubscription::query()->update(['payment_mode' => $id]);
+        $data = $request->validate(['pmode' => ['required', 'boolean']]);
+        PropertySubscription::query()->update(['payment_mode' => $data['pmode']]);
         return redirect()->back()->with('success', 'Updated Successfully!');
     }
     public function Enquiry_setting(Request $request)
@@ -1923,155 +1922,53 @@ class AdminController extends Controller
 
     /* Facilities FUNCTIONS ENDS */
 
-    // Reports
-    // public function report(Request $request)
-    // {
-    // $query = User::leftJoin('orders', 'users.id', '=', 'orders.customer_id')
-    //     ->select(
-    //         'users.name',
-    //         'users.email',
-    //         'users.phone',
-    //         'users.role',
-    //         'users.premium',
-    //         'users.address',
-    //         DB::raw('COUNT(orders.order_id) AS total_orders'),
-    //         DB::raw('SUM(orders.amount) AS total_amount'),
-    //         DB::raw('MIN(orders.created_at) AS first_order_date'),
-    //         DB::raw('MAX(orders.created_at) AS last_order_date'),
-    //         DB::raw('GROUP_CONCAT(orders.unique_id SEPARATOR ", ") AS unique_id'),
-    //         DB::raw('GROUP_CONCAT(orders.order_id SEPARATOR ", ") AS order_id')
-    //     )
-    //     ->groupBy(
-    //         'users.id',
-    //         'users.name',
-    //         'users.email',
-    //         'users.phone',
-    //         'users.role',
-    //         'users.premium',
-    //         'users.address'
-    //     );
-
-    // // Apply filters
-    // if ($request->has('role') && $request->role) {
-    //     $query->where('users.role', $request->role);
-    // }
-
-    // if ($request->has('start_date') && $request->start_date) {
-    //     $query->whereDate('orders.created_at', '>=', $request->start_date);
-    // }
-
-    // if ($request->has('end_date') && $request->end_date) {
-    //     $query->whereDate('orders.created_at', '<=', $request->end_date);
-    // }
-
-    // if ($request->has('name') && $request->name) {
-    //     $query->where('users.name', 'like', '%' . $request->name . '%');
-    // }
-
-    // // Paginate results
-    // $users = $query->paginate(10);
-
-    // // Fetch total amount
-    // $totalAmount = User::leftJoin('orders', 'users.id', '=', 'orders.customer_id')
-    //     ->select(DB::raw('SUM(orders.amount) AS grand_total_amount'))
-    //     ->value('grand_total_amount');
-
-    // return view('admin.report', compact('users', 'totalAmount'));
-    // }
-// Reports
     public function report(Request $request)
     {
-        $query = User::join('orders', 'users.id', '=', 'orders.customer_id') // INNER JOIN to exclude users without orders
-            ->select(
-                'users.name',
-                'users.email',
-                'users.phone',
-                'users.role',
-                'users.premium',
-                'users.address',
-                DB::raw('COUNT(orders.order_id) AS total_orders'),
-                DB::raw('SUM(orders.amount) AS total_amount'),
-                DB::raw('MIN(orders.created_at) AS first_order_date'),
-                DB::raw('MAX(orders.created_at) AS last_order_date'),
-                DB::raw('GROUP_CONCAT(DISTINCT orders.unique_id SEPARATOR ", ") AS unique_id'),
-                DB::raw('GROUP_CONCAT(DISTINCT orders.order_id SEPARATOR ", ") AS order_id')
-            )
-            ->groupBy(
-                'users.id',
-                'users.name',
-                'users.email',
-                'users.phone',
-                'users.role',
-                'users.premium',
-                'users.address'
-            );
-
-        // Apply filters
-        if ($request->has('role') && $request->role) {
-            $query->where('users.role', $request->role);
-        }
-
-        if ($request->has('start_date') && $request->start_date) {
-            $query->whereDate('orders.created_at', '>=', $request->start_date);
-        }
-
-        if ($request->has('end_date') && $request->end_date) {
-            $query->whereDate('orders.created_at', '<=', $request->end_date);
-        }
-
-        if ($request->has('name') && $request->name) {
-            $query->where('users.name', 'like', '%' . $request->name . '%');
-        }
-
-        // Paginate results
-        $users = $query->paginate(10);
-
-        // Fetch total amount only from users who have orders
-        $totalAmount = User::join('orders', 'users.id', '=', 'orders.customer_id') // INNER JOIN
-            ->select(DB::raw('SUM(orders.amount) AS grand_total_amount'))
-            ->value('grand_total_amount');
+        $orders = $this->reportOrders($request);
+        $totalAmount = (clone $orders)->sum('orders.amount');
+        $users = $this->reportTotals($orders)->paginate(10)->withQueryString();
 
         return view('admin.report', compact('users', 'totalAmount'));
     }
 
-    public function exportReport()
+    public function exportReport(Request $request)
     {
-        // Fetch all user data with aggregated fields (no pagination)
-        $users = User::Join('orders', 'users.id', '=', 'orders.customer_id')
-            ->select(
-                'users.name',
-                'users.email',
-                'users.phone',
-                'users.role',
-                'users.premium',
-                'users.address',
-                DB::raw('COUNT(orders.order_id) AS total_orders'),
-                DB::raw('SUM(orders.amount) AS total_amount'),
-                DB::raw('MIN(orders.created_at) AS first_order_date'),
-                DB::raw('MAX(orders.created_at) AS last_order_date'),
-                DB::raw('GROUP_CONCAT(orders.unique_id SEPARATOR ", ") AS unique_id'),
-                DB::raw('GROUP_CONCAT(orders.order_id SEPARATOR ", ") AS order_id')
-            )
-            ->groupBy(
-                'users.id',
-                'users.name',
-                'users.email',
-                'users.phone',
-                'users.role',
-                'users.premium',
-                'users.address'
-            )
-            ->orderByDesc(DB::raw('total_orders'))
-            ->get();
-
-        // Calculate the total amount for all users
+        $users = $this->reportTotals($this->reportOrders($request))->get();
         $totalAmount = $users->sum('total_amount');
 
-        // Generate the PDF
-        $pdf = Pdf::loadView('admin.export_report', compact('users', 'totalAmount'));
+        return Pdf::loadView('admin.export_report', compact('users', 'totalAmount'))
+            ->download('user_report.pdf');
+    }
 
-        // Return the PDF as a download
-        return $pdf->download('user_report.pdf');
+    private function reportOrders(Request $request): \Illuminate\Database\Eloquent\Builder
+    {
+        $filters = $request->validate([
+            'role' => ['nullable', 'string'],
+            'name' => ['nullable', 'string'],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        return User::join('orders', 'users.id', '=', 'orders.customer_id')
+            ->when($filters['role'] ?? null, fn ($query, $role) => $query->where('users.role', $role))
+            ->when($filters['name'] ?? null, fn ($query, $name) => $query->where('users.name', 'like', "%{$name}%"))
+            ->when($filters['start_date'] ?? null, fn ($query, $date) => $query->whereDate('orders.created_at', '>=', $date))
+            ->when($filters['end_date'] ?? null, fn ($query, $date) => $query->whereDate('orders.created_at', '<=', $date));
+    }
+
+    private function reportTotals(\Illuminate\Database\Eloquent\Builder $orders): \Illuminate\Database\Eloquent\Builder
+    {
+        $userColumns = ['users.id', 'users.name', 'users.email', 'users.phone', 'users.role', 'users.premium', 'users.address'];
+        $separator = DB::connection()->getDriverName() === 'sqlite' ? '' : " SEPARATOR ', '";
+
+        return $orders->select($userColumns)
+            ->selectRaw('COUNT(orders.order_id) AS total_orders, SUM(orders.amount) AS total_amount')
+            ->selectRaw('MIN(orders.created_at) AS first_order_date, MAX(orders.created_at) AS last_order_date')
+            ->selectRaw("GROUP_CONCAT(DISTINCT orders.unique_id{$separator}) AS unique_id")
+            ->selectRaw("GROUP_CONCAT(DISTINCT orders.order_id{$separator}) AS order_id")
+            ->groupBy($userColumns)
+            ->orderByDesc('total_orders')
+            ->orderBy('users.id');
     }
 
     //delete user_report

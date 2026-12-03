@@ -8,7 +8,7 @@
 
 <div class="card">
     <div class="card-body">
-        <strong>Total Amount (All Users) From Current Month:</strong>&nbsp;€&nbsp;{{ $totalAmount }}
+        <strong>Total for matching orders</strong>&nbsp;€&nbsp;{{ $totalAmount }}
     </div>
 </div>
 
@@ -58,7 +58,7 @@
         <!-- Right-aligned button -->
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="mb-0">User Reports</h5>
-            <a href="{{ route('admin.export_report') }}" class="btn btn-primary">
+            <a href="{{ route('admin.export_report', request()->only('role', 'name', 'start_date', 'end_date')) }}" class="btn btn-primary">
                 Export Report
              </a>
         </div>
@@ -81,9 +81,9 @@
                 @php
                     $grandTotal = 0;
                 @endphp
-                @foreach($users as $key => $user)
+                @forelse($users as $key => $user)
                 <tr>
-                    <th scope="row">{{ $key + 1 }}</th>
+                    <th scope="row">{{ $users->firstItem() + $key }}</th>
                     <td>{{ $user->role }}</td>
                     <td>{{ $user->unique_id }}</td>
                     <td>{{ $user->order_id }}</td>
@@ -96,12 +96,14 @@
                         $grandTotal += $user->total_amount;
                     @endphp
                 </tr>
-                @endforeach
+                @empty
+                    <tr><td colspan="9">No orders match these filters.</td></tr>
+                @endforelse
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="8" class="text-end">Total Amount:</th>
-                    <td colspan="3">€&nbsp;{{ $grandTotal }}</td>
+                    <th colspan="8" class="text-end">Total on this page</th>
+                    <td>€&nbsp;{{ $grandTotal }}</td>
                 </tr>
             </tfoot>
         </table>
