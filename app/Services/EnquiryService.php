@@ -43,11 +43,11 @@ class EnquiryService implements EnquiryServiceInterface
 
     public function storeContactEnquiry(array $data): bool
     {
-        if (! Schema::hasTable('contact_enquiries')) {
+        $enquiry = new ContactEnquiry();
+        if (! Schema::hasTable($enquiry->getTable())) {
             return false;
         }
 
-        $enquiry = new ContactEnquiry();
         $enquiry->name    = $data['name'] ?? '';
         $enquiry->email   = $data['email'] ?? '';
         $enquiry->phone   = $data['phone'] ?? '';

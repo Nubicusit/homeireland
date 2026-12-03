@@ -12,7 +12,7 @@ class MasterDataRepository implements MasterDataRepositoryInterface
 {
     public function getCounties(): Collection
     {
-        return DB::table('ie_counties')->orderBy('county_name')->get();
+        return DB::table('ie_counties')->orderBy('name')->get();
     }
 
     public function getTowns(?int $countyId = null): Collection
@@ -21,17 +21,17 @@ class MasterDataRepository implements MasterDataRepositoryInterface
         if ($countyId !== null) {
             $query->where('county_id', $countyId);
         }
-        return $query->orderBy('town_name')->get();
+        return $query->orderBy('name')->get();
     }
 
     public function getVehicles(): Collection
     {
-        return DB::table('type_automobiles')->orderBy('name')->get();
+        return DB::table('type_automobiles')->orderBy('auto_name')->get();
     }
 
     public function getBrands(): Collection
     {
-        return DB::table('brand')->orderBy('name')->get();
+        return DB::table('brand')->orderBy('brand_name')->get();
     }
 
     public function getModels(?int $brandId = null): Collection
@@ -40,22 +40,22 @@ class MasterDataRepository implements MasterDataRepositoryInterface
         if ($brandId !== null) {
             $query->where('brand_id', $brandId);
         }
-        return $query->orderBy('name')->get();
+        return $query->orderBy('model_name')->get();
     }
 
     public function getColors(): Collection
     {
-        return DB::table('color')->orderBy('name')->get();
+        return DB::table('color')->orderBy('color_name')->get();
     }
 
     public function getFuelTypes(): Collection
     {
-        return DB::table('fuel_type')->orderBy('name')->get();
+        return DB::table('fuel_type')->orderBy('fuel_name')->get();
     }
 
     public function getBodyTypes(): Collection
     {
-        return DB::table('body_type')->orderBy('name')->get();
+        return DB::table('body_type')->orderBy('body_name')->get();
     }
 
     public function getVatRates(): Collection
@@ -65,7 +65,7 @@ class MasterDataRepository implements MasterDataRepositoryInterface
 
     public function getFacilities(): Collection
     {
-        return DB::table('facilities')->orderBy('facilities')->get();
+        return DB::table('facilities')->orderBy('name')->get();
     }
 
     public function getMainCategories(): Collection

@@ -16,11 +16,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        //Scheduling a task to clear all orders from orders table which are left pending/unpaid for the past 4 days 
-       $schedule->call(function () {
-       Order::where('status', 'pending')
-       ->update(['status' => 'crone']);
-    })->everyMinute();
+        $schedule->call(function () {
+            Order::where('state', 'CREATED')
+                ->where('payment_status', 0)
+                ->where('created_at', '<=', now()->subDays(4))
+                ->update(['state' => 'STALE']);
+        })->name('mark-stale-unpaid-orders')->everyMinute();
     }
 
     /**

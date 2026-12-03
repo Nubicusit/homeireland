@@ -67,6 +67,8 @@ From the repository root, with PHP on your path, run the test suite.
 php vendor/bin/phpunit --do-not-cache-result
 ```
 
-The latest review passed 64 tests, the Vite build, Laravel route caching, and 88 Chromium page checks across public, admin, agent, seller, and regular-user accounts. Browser workflows covered admin report filtering and PDF export, slot selection, vehicle creation and checkout, profile updates, and mobile parking listing creation. Fresh migrations were verified on SQLite and MariaDB.
+The latest backend audit passed 83 automated tests. Coverage, database checks, and remaining verification gaps are recorded in the [backend test report](docs/backend-test-report.md).
+
+The preceding UI review passed the Vite build and 88 Chromium page checks across public, admin, agent, seller, and regular-user accounts. Browser workflows covered admin report filtering and PDF export, slot selection, vehicle creation and checkout, profile updates, and mobile parking listing creation. Fresh migrations were verified on SQLite and MariaDB.
 
 PayPal and Revolut were verified with mocked provider responses. Live payment, SMTP, and third-party services require a configured deployment for end-to-end verification.

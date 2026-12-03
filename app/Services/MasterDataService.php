@@ -29,7 +29,8 @@ class MasterDataService implements MasterDataServiceInterface
 
     public function getTowns(?int $countyId = null): Collection
     {
-        $key = 'master:towns:' . ($countyId ?? 'all');
+        $version = $this->cache->get('master:version', '0');
+        $key = 'master:towns:' . $version . ':' . ($countyId ?? 'all');
         return $this->cache->remember($key, CacheService::TTL_LONG, fn () => $this->repository->getTowns($countyId));
     }
 
@@ -45,7 +46,8 @@ class MasterDataService implements MasterDataServiceInterface
 
     public function getModels(?int $brandId = null): Collection
     {
-        $key = 'master:models:' . ($brandId ?? 'all');
+        $version = $this->cache->get('master:version', '0');
+        $key = 'master:models:' . $version . ':' . ($brandId ?? 'all');
         return $this->cache->remember($key, CacheService::TTL_LONG, fn () => $this->repository->getModels($brandId));
     }
 

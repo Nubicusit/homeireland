@@ -25,7 +25,7 @@ class AutomobileRepository extends BaseRepository implements AutomobileRepositor
     {
         $query = $this->newQuery(['user', 'Automobile_images'])
             ->where(function ($q) {
-                $q->where('status', 1)->orWhere('status', 'active');
+                $q->whereIn('status', ['1', 'active']);
             });
 
         if (!empty($filters['brand'])) {
@@ -37,7 +37,7 @@ class AutomobileRepository extends BaseRepository implements AutomobileRepositor
         }
 
         if (!empty($filters['fuel'])) {
-            $query->where('fuel', $filters['fuel']);
+            $query->where('fuel_type', $filters['fuel']);
         }
 
         if (!empty($filters['body_type'])) {
@@ -63,7 +63,7 @@ class AutomobileRepository extends BaseRepository implements AutomobileRepositor
     {
         return $this->newQuery(['user', 'Automobile_images'])
             ->where(function ($q) {
-                $q->where('status', 1)->orWhere('status', 'active');
+                $q->whereIn('status', ['1', 'active']);
             })
             ->orderByDesc('id')
             ->take($limit)
@@ -74,7 +74,7 @@ class AutomobileRepository extends BaseRepository implements AutomobileRepositor
     {
         return $this->newQuery()
             ->where(function ($q) {
-                $q->where('status', 1)->orWhere('status', 'active');
+                $q->whereIn('status', ['1', 'active']);
             })
             ->count();
     }

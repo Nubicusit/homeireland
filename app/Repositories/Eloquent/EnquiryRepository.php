@@ -44,7 +44,7 @@ class EnquiryRepository extends BaseRepository implements EnquiryRepositoryInter
 
     public function countUnread(): int
     {
-        return $this->newQuery()->where('status', 0)->count();
+        return $this->newQuery()->where('view_user', 1)->count();
     }
 }
 
