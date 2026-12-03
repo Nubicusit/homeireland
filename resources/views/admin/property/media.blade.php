@@ -1,9 +1,5 @@
 @extends('layouts.admin.main')
 @section('content')
-<script src="https://cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
-
 <style>
     .next{
                                     background-color: red;
@@ -119,7 +115,7 @@
     </div>
 </div>
 
-<form method="POST" action="{{url('admin/media_store')}}" id="uploadForm" enctype="multipart/form-data">
+<form method="POST" action="{{ route('media_store', [], false) }}" id="uploadForm" enctype="multipart/form-data">
                            
                            @csrf
                           <input type="hidden" value="{{isset($data)?$data->id:''}}" name="property_id" id="property_id">
@@ -157,10 +153,12 @@
               <label for="video">Choose Video</label>
               
               <input type="file" class="form-control-file" id="video" name="video" accept="video/*" onchange="previewVideo(event)">
+              @if ($data->video_url)
               <video class="videoMain" height="240" controls id="uploadedVideo">
               <source src="{{asset('uploads/videos/'.$data->video_url)}}" type="video/mp4">
               Your browser does not support the video tag.
           </video>
+              @endif
           </div>
           <div class="form-group">
               <video id="videoPreview" width="320" height="240" controls style="display:none;">
@@ -170,6 +168,8 @@
           </div>
                                     <script>
   function previewVideo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
       var uploadedVideo = document.getElementById('uploadedVideo');
       if (uploadedVideo) {
           uploadedVideo.style.display = 'none';
@@ -177,7 +177,7 @@
       var video = document.getElementById('videoPreview');
       var source = document.getElementById('videoSource');
       video.style.display = 'block';
-      source.src = URL.createObjectURL(event.target.files[0]);
+      source.src = URL.createObjectURL(file);
       video.load();
   }
   </script>
@@ -263,7 +263,7 @@
   }
   
      </style>
-     <div class="titlebar">Extra Images<button onclick="return false;"class="btn btn-warning addnew" >Add New +</button></div>
+     <div class="titlebar">Extra Images<button type="button" class="btn btn-warning addnew">Add New +</button></div>
   <br>
   <?php $count=count($property_arr);
   if($count<1)
@@ -288,7 +288,7 @@
      ?>
     <div id="img_<?=$img?>" class="col-md-2 ">
       <div class="img_box">
-      <span  onclick="remove('<?=$img?>')">
+      <span onclick="removeGallerySlot(@js((string) $img), @js($count > 0))">
         <span class="close-circle" >
         <i class="fa fa-times-circle" aria-hidden="true"></i>
      </span>
@@ -305,9 +305,9 @@
         <br>
         <div class="file-upload-wrapper">
         <?php if($count<1){ ?>
-    <button class="upload-button" onclick="return false;">Upload File</button>
+    <button type="button" class="upload-button">Upload File</button>
     <?php } ?>
-    <input type="file" id="file-input" name="extra_img[]"class="file-input" onchange="document.getElementById(<?=$i?>).src = window.URL.createObjectURL(this.files[0])">
+    <input type="file" name="extra_img[]"class="file-input" onchange="if (this.files[0]) document.getElementById(<?=$i?>).src = window.URL.createObjectURL(this.files[0])">
   </div>
   </div>
       </div>
@@ -330,7 +330,7 @@
       <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12" >
       </div>
       <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12  ">
-                                       <button id="next" class="btn btn-large btn-block yellow-btn next font-roboto 
+                                       <button type="submit" id="next" class="btn btn-large btn-block yellow-btn next font-roboto
                               light brbottom-30 icon-link icon-link-hover" style="margin-left">
                               <b>NEXT
                       &nbsp;&nbsp;&nbsp;<i class="fa fa-arrow-right mt-2" aria-hidden="true" style="float: right"></i></b> </button>
@@ -338,52 +338,37 @@
     </div>
       {{--  next and prev end--}} 
     </section>
-        </from>
+        </form>
         </div>
         </div>
   <script>
-    let noteBank = document.querySelector(".note_bank");
-  var i=3;
-  let addNew = document.querySelector(".addnew");
-  addNew.addEventListener('click', () => {
-    
-    if(i==10)
-    {
-      // alert(ji);
-  // return false;
-    }
-    i++
-    let newNote = document.createElement("div");
-    newNote.classList.add("new_note");
-    document.getElementById("parent-div")
-                  .innerHTML +=
-                  `  <div id="img_`+i+`" class="col-md-2 ">
+  let i = {{ $icount }};
+  document.querySelector('.addnew').addEventListener('click', () => {
+    const slot = i++;
+    document.getElementById('parent-div').insertAdjacentHTML('beforeend',
+      `<div id="img_${slot}" class="col-md-2">
       <div class="img_box">
-      <span  onclick="remove(`+i+`)">
+      <span onclick="removeGallerySlot(${slot})">
         <span class="close-circle" >
         <i class="fa fa-times-circle" aria-hidden="true"></i>
      </span>
       </span><br>
-        <img src="{{ asset('website/images/no-image.jpg') }}" id="`+i+`" alt="your image" width="140" height="100" />
+        <img src="{{ asset('website/images/no-image.jpg') }}" id="${slot}" alt="your image" width="140" height="100" />
         <br>
         <div class="file-upload-wrapper">
        
-    <button class="upload-button"onclick="return false;">Upload File</button>
-    <input type="file" name="extra_img[]" id="file-input" class="file-input" onchange="document.getElementById(`+i+`).src = window.URL.createObjectURL(this.files[0])">
-  </div>`;
+    <button type="button" class="upload-button">Upload File</button>
+    <input type="file" name="extra_img[]" class="file-input" onchange="if (this.files[0]) document.getElementById(${slot}).src = window.URL.createObjectURL(this.files[0])">
+  </div></div></div>`);
   });
   
-  function remove(el) {
-  //   alert(el);
-    var element = el;
-    i--;
-    document.getElementById("img_"+el).remove();
-    $.ajax({
-        url:"{{ url('removefetchedimage') }}",
-        data:{id : el},
-        success:function(data){
-        }
-      })
+  function removeGallerySlot(id, saved = false) {
+    const slot = document.getElementById('img_' + id);
+    if (saved) {
+      $.get("{{ url('removefetchedimage') }}", { id }).done(() => slot.remove());
+    } else {
+      slot.remove();
+    }
   }
     </script>
     <script>
@@ -408,31 +393,6 @@
               }
           });
           
-          const fileInputbanner = document.getElementById("fileInputbanner");
-          const imagePreviewbanner = document.getElementById("imagePreviewbanner");
-  
-          fileInputbanner.addEventListener("change", function() {
-              const file = this.files[0];
-  
-              if (file) {
-                  const reader = new FileReader();
-  
-                  reader.onload = function(e) {
-                      imagePreviewbanner.src = e.target.result;
-                      imagePreviewbanner.style.display = "block";
-                  };
-  
-                  reader.readAsDataURL(file);
-              } else {
-                  imagePreviewbanner.src = "";
-                  imagePreviewbanner.style.display = "none";
-              }
-          });
-           document.addEventListener('DOMContentLoaded', function() {
-     
-  });
-  
-  
   </script>
   </div>
   @endsection
