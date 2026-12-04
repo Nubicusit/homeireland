@@ -54,12 +54,10 @@ return [
     |
     */
     
-    'url' => (isset($_SERVER['HTTP_HOST']) && (strpos($_SERVER['HTTP_HOST'], 'localhost') !== false || strpos($_SERVER['HTTP_HOST'], '127.0.0.1') !== false)) ? env('APP_URL', 'http://' . $_SERVER['HTTP_HOST']) : env('APP_URL', 'https://homeireland.ie/'),
+    'url' => env('APP_URL', 'http://localhost'),
 
-    'asset_url' => (isset($_SERVER['HTTP_HOST']) && (strpos($_SERVER['HTTP_HOST'], 'localhost') !== false || strpos($_SERVER['HTTP_HOST'], '127.0.0.1') !== false)) ? env('ASSET_URL', 'http://' . $_SERVER['HTTP_HOST']) : env('ASSET_URL','https://homeireland.ie/public'),
-    // 'url' => env('APP_URL', 'http://127.0.0.1'),
+    'asset_url' => env('ASSET_URL'),
 
-    
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
