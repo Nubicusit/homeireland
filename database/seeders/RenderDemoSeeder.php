@@ -45,7 +45,6 @@ class RenderDemoSeeder extends Seeder
                 'status' => 'active', 'description' => 'Demo parking for Render testing.',
                 'created_at' => now(), 'updated_at' => now(),
             ]);
-            $this->createAdminIfConfigured();
         });
     }
 
@@ -73,26 +72,5 @@ class RenderDemoSeeder extends Seeder
         ] as [$id, $name, $price]) {
             DB::table('property_subscription')->insertOrIgnore(['id' => $id, 'Name' => $name, 'Price' => $price]);
         }
-    }
-
-    private function createAdminIfConfigured(): void
-    {
-        $email = getenv('RENDER_DEMO_ADMIN_EMAIL') ?: '';
-        $password = getenv('RENDER_DEMO_ADMIN_PASSWORD') ?: '';
-        if ($email === '' && $password === '') {
-            return;
-        }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 16) {
-            throw new RuntimeException('Set a valid demo admin email and a password of at least 16 characters.');
-        }
-        if (User::where('email', $email)->exists()) {
-            return;
-        }
-
-        $admin = new User();
-        $admin->forceFill([
-            'name' => 'Demo Administrator', 'email' => $email, 'password' => Hash::make($password),
-            'role' => Role::ADMIN, 'is_admin' => true, 'verified' => 1, 'email_verified_at' => now(),
-        ])->save();
     }
 }
