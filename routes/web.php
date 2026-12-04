@@ -78,6 +78,8 @@ Route::post('/add-review', [HomeController::class, 'add_review']);
 Route::get('/maps', [MapController::class, 'index']);
 Route::post('/contact-enquiry', [HomeController::class, 'contactEnquiry']);
 Route::post('/verifyemail', [HomeController::class, 'verify_code'])->middleware(['auth', 'throttle:6,1'])->name('verifyemail');
+Route::post('/verification/resend-code', [\App\Http\Controllers\Auth\VerificationController::class, 'resendCode'])
+    ->middleware('throttle:3,10')->name('verification.resend-code');
 Route::get('/get-city', [HomeController::class, 'get_city']);
 Route::post('/email-verification-try', [MainController::class, 'email_verification_try'])->name('email_verification_try');
 Route::get('/up-city', [HomeController::class, 'up_city']);

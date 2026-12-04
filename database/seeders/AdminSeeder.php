@@ -21,6 +21,8 @@ class AdminSeeder extends Seeder
             $password = getenv('RENDER_DEMO_ADMIN_PASSWORD') ?: '';
         }
         if ($email === '' && $password === '') {
+            $this->command?->info('AdminSeeder skipped. No admin credentials configured.');
+
             return;
         }
 
@@ -34,6 +36,8 @@ class AdminSeeder extends Seeder
             if (!$admin->isAdmin()) {
                 throw new RuntimeException('The configured admin email belongs to a non-admin account. Use a different email.');
             }
+
+            $this->command?->info('AdminSeeder found an existing administrator. Credentials preserved.');
 
             return;
         }
@@ -49,5 +53,7 @@ class AdminSeeder extends Seeder
             'verified' => 1,
             'email_verified_at' => now(),
         ])->save();
+
+        $this->command?->info('AdminSeeder created a verified administrator.');
     }
 }

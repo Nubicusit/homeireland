@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
+use App\Services\VerificationCodeMailer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Foundation\Auth\VerifiesEmails;
 
 class VerificationController extends Controller
@@ -39,4 +42,15 @@ class VerificationController extends Controller
         $this->middleware('signed')->only('verify');
         $this->middleware('throttle:6,1')->only('verify', 'resend');
     }
+
+    public function resendCode(Request $request, VerificationCodeMailer $mailer): RedirectResponse
+    {
+        $user = $request->user();
+        if ($user->hasVerifiedEmail() || (int) $user->verified === 1) {
+            return redirect()->route('home');
+        }
+
+        return redirect()->route('home')->with('verification_email_sent', $mailer->send($user));
+    }
+
 }
