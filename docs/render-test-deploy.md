@@ -11,6 +11,12 @@ The repository includes a Render Blueprint that creates one free Docker web serv
 
 SQLite and uploaded files use the free service’s ephemeral filesystem. Restarts and redeploys can reset test data. Email uses Laravel’s in-memory mailer. Live payment credentials and developer alert delivery are outside this test setup.
 
+## Styles and asset URLs
+
+The Render image serves assets from the current site’s HTTPS origin. In the Render service’s **Environment** tab, leave `ASSET_URL` unset unless you use a separate asset host. Remove an inherited `ASSET_URL` pointing to `homeireland.ie/public`, then redeploy the service. Open the page again and check that `/website/css/style.css` responds with CSS on the Render domain.
+
+For a separate legacy installation that serves assets through a `/public` subpath, set its `ASSET_URL` to that installation’s asset base.
+
 ## Test the admin panel
 
 In the Render service’s **Environment** tab, add `RENDER_DEMO_ADMIN_EMAIL` and `RENDER_DEMO_ADMIN_PASSWORD` with a password of at least 16 characters. Redeploy, sign in at `/login`, and open `/admin`. The bootstrap creates the account when its email is absent. Change an existing test account’s password using the application.
