@@ -7,6 +7,7 @@ HomeIreland is a Laravel 10 application for browsing property, vehicles, and par
 | Area | Changes |
 | --- | --- |
 | Frontend | Fixed mobile menus, keyboard dismissal, the property share dialog, and the advertisement carousel. Site and panel pages load key scripts, icons, and fonts from local assets. |
+| Responsive panels | Fixed narrow-screen dashboard and admin layouts, made account menus keyboard accessible, restored support chat and admin replies, and connected vehicle navigation categories to search filters. |
 | Search and listings | Property filters persist through pagination, and browsing all listings clears the previous category. Vehicle make, model, and year filters work independently, and result cards open the matching listing. Parking search and detail pages work with the migrated database schema. |
 | Forms and dashboards | Property enquiries retain the listing ID. Vehicle enquiries go through the site enquiry form and include the vehicle listing ID. Fixed empty-state and missing-asset errors in the user and admin panels. |
 | Accounts and access | Fixed registration role validation, email verification, and password resets. Added admin route and listing ownership checks, corrected broken route definitions, and handled older MariaDB table names. |
@@ -43,6 +44,10 @@ ESBUILD_BINARY_PATH=/workspace/.homeireland-setup/frontend/node_modules/@esbuild
 Run the two listing-schema migrations before using the updated parking and vehicle forms. They add missing fields and preserve existing listing data.
 
 For other environments, use the Composer and npm lockfiles to prepare platform-compatible dependencies. Configure Laravel with your own environment settings, generate a local application key, and run `php artisan migrate` against a development database. Use [.env.example](.env.example) as a template for configuration keys. The checkout includes dependency directories, so use a separate staging directory for `npm ci` when preserving the tracked checkout.
+
+## Render test deployment
+
+The free Render Blueprint runs a disposable test site with synthetic listings. See the [deployment instructions](docs/render-test-deploy.md).
 
 ## Developer error emails
 

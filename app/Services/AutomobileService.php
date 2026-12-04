@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Constants\Role;
 use App\Contracts\AutomobileServiceInterface;
 use App\Models\Automobiles;
 use Illuminate\Http\Request;
@@ -84,6 +85,22 @@ class AutomobileService implements AutomobileServiceInterface
 
         if ($request->integer('year') > 0) {
             $query->where('year', (string) $request->integer('year'));
+        }
+
+        $listingType = $request->integer('main_name');
+        if (in_array($listingType, [1, 2, 3], true)) {
+            $query->where('type', $listingType);
+        } elseif (in_array($listingType, [4, 5], true)) {
+            $query->whereIn('type', [4, 5]);
+        }
+
+        $sellerRole = match ($request->query('seller_type')) {
+            'private' => Role::SELLER,
+            'dealer' => Role::AGENT,
+            default => $request->query('search_type') === 'dealers' ? Role::AGENT : null,
+        };
+        if ($sellerRole !== null) {
+            $query->whereHas('user', fn ($user) => $user->where('role', $sellerRole));
         }
 
         if ($request->filled('search_type')) {

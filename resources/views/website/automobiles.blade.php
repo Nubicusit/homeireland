@@ -354,6 +354,11 @@ overflow-y:scroll;
 @endphp
 <section class="bg-danger p-3">
     <form action="{{ url('filterautomobiles') }}" method="GET" class="container">
+        @foreach(['main_name', 'seller_type', 'search_type'] as $filter)
+            @if(is_string(request()->query($filter)) && request()->filled($filter))
+                <input type="hidden" name="{{ $filter }}" value="{{ request()->query($filter) }}">
+            @endif
+        @endforeach
         <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-5">
             <div class="col">
                 <label class="form-label text-white" for="vehicle-type">Choose vehicle</label>

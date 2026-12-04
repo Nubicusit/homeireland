@@ -1,10 +1,5 @@
 <!doctype html>
-<script>
-    setTimeout(function() {
-        $('.alert').fadeOut('slow');
-    }, 3000);
 
-</script>
 <html lang="en">
 
 <head>
@@ -13,8 +8,7 @@
     <meta http-equiv="Content-Language" content="en">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>HomeIreland admin</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no" />
-    <meta name="description" content="This is an example dashboard created using build-in elements and components.">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="msapplication-tap-highlight" content="no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
  <script src="{{ asset('website/vendor/jquery/jquery.min.js') }}"></script>
@@ -25,12 +19,12 @@
     <link href="{{asset('dashboard/main.css')}}" rel="stylesheet">
 
 <style type="text/css">
-.modal{
-    margin-top: 50px !important;
+.app-main__outer,
+.app-main__inner,
+.app-main__inner .card {
+    min-width: 0;
 }
-.modal-backdrop {
-    position: relative !important;
-}
+
 .switch {
     position: relative;
     display: inline-block;
@@ -100,6 +94,12 @@ input:checked + .slider:before {
        display:none !important;
    }
 
+.app-sidebar > .scrollable-list {
+    width: 100%;
+    height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
+}
+
  .scrollable-list {
             height: 200px; /* Set the desired height */
             overflow-y: auto; /* Add vertical scrollbar */
@@ -133,7 +133,7 @@ input:checked + .slider:before {
             </div>
             <div class="app-header__mobile-menu">
                 <div>
-                    <button type="button" class="hamburger hamburger--elastic mobile-toggle-nav">
+                    <button type="button" class="hamburger hamburger--elastic mobile-toggle-nav" aria-label="Toggle admin navigation" aria-controls="admin-sidebar">
                         <span class="hamburger-box">
                             <span class="hamburger-inner"></span>
                         </span>
@@ -142,7 +142,7 @@ input:checked + .slider:before {
             </div>
             <div class="app-header__menu">
                 <span>
-                    <button type="button" class="btn-icon btn-icon-only btn btn-primary btn-sm mobile-toggle-header-nav">
+                    <button type="button" class="btn-icon btn-icon-only btn btn-primary btn-sm mobile-toggle-header-nav" aria-label="Toggle admin account menu">
                         <span class="btn-icon-wrapper">
                             <i class="fa fa-ellipsis-v fa-w-6"></i>
                         </span>
@@ -204,7 +204,7 @@ input:checked + .slider:before {
             
            
         </div>        <div class="app-main">
-                <div class="app-sidebar sidebar-shadow">
+                <div class="app-sidebar sidebar-shadow" id="admin-sidebar">
                     <div class="app-header__logo">
                         <div class="logo-src"></div>
                         <div class="header__pane ml-auto">
@@ -219,7 +219,7 @@ input:checked + .slider:before {
                     </div>
                     <div class="app-header__mobile-menu">
                         <div>
-                            <button type="button" class="hamburger hamburger--elastic mobile-toggle-nav">
+                            <button type="button" class="hamburger hamburger--elastic mobile-toggle-nav" aria-label="Toggle admin navigation" aria-controls="admin-sidebar">
                                 <span class="hamburger-box">
                                     <span class="hamburger-inner"></span>
                                 </span>
@@ -228,14 +228,14 @@ input:checked + .slider:before {
                     </div>
                     <div class="app-header__menu">
                         <span>
-                            <button type="button" class="btn-icon btn-icon-only btn btn-primary btn-sm mobile-toggle-header-nav">
+                            <button type="button" class="btn-icon btn-icon-only btn btn-primary btn-sm mobile-toggle-header-nav" aria-label="Toggle admin account menu">
                                 <span class="btn-icon-wrapper">
                                     <i class="fa fa-ellipsis-v fa-w-6"></i>
                                 </span>
                             </button>
                         </span>
                     </div>    
-                    <div class="scrollable-list" style="width:300px;height:650px">
+                    <div class="scrollable-list">
                         
                         <div class="app-sidebar__inner sidebar">
                             <!--===============NEW TOGGLING UL==================-->

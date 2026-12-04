@@ -264,20 +264,13 @@
 
                             </td>
                             <td class="text-center">
-                              <?php
-
-                if ($automobile->type == 1) {
-                  $type = "New";
-                }
-                if ($automobile->type == 2) {
-                  $type = "Used";
-                }
-                if ($automobile->type == 3) {
-                  $type = "Hire";
-                }
-
-                                                                                 ?>
-                              {{$type}}
+                              {{ match ((int) $automobile->type) {
+                                  1 => 'New',
+                                  2 => 'Used',
+                                  3 => 'Hire',
+                                  4, 5 => 'Needed',
+                                  default => 'Not set',
+                              } }}
                             </td>
 
                             <td class="text-center">
@@ -297,9 +290,9 @@
                             <td class="text-center">
                               <?php
                 $pstatsu = "NOT UPDATED";
-                if ($automobile->subcription_type == 1) {
+                if (in_array((int) $automobile->subcription_type, [1, 8], true)) {
                   $pstatsu = "Featured";
-                } elseif ($automobile->subcription_type == 2) {
+                } elseif (in_array((int) $automobile->subcription_type, [2, 9], true)) {
                   $pstatsu = "Standard";
                 } elseif ($automobile->subcription_type == 3) {
                   $pstatsu = "Slot 5";
