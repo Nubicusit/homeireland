@@ -8,7 +8,8 @@ use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Mail;
+use App\Services\VerificationCodeMailer;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 class RegisterController extends Controller
 {
@@ -68,9 +69,7 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        $verificationCode = (string) random_int(100000, 999999);
-
-        $user = User::create([
+        return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
@@ -80,13 +79,11 @@ class RegisterController extends Controller
             'code' => $data['code'] ?? 0,
             'codew' => $data['codew'] ?? null,
             'whatsapp' => $data['whatsapp'] ?? null,
-            'verify_tocken' => $verificationCode,
         ]);
+    }
 
-        Mail::raw("Your verification code is: $verificationCode", function ($message) use ($user) {
-            $message->to($user->email)->subject('Verification Code');
-        });
-
-        return $user;
+    protected function registered(Request $request, User $user): void
+    {
+        $request->session()->flash('verification_email_sent', app(VerificationCodeMailer::class)->send($user));
     }
 }

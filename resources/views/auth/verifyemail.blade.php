@@ -1,91 +1,39 @@
 @extends('layouts.website.main')
 
 @section('content')
-<style>
-@media(max-width:600px){
-    .card{
-        margin: 100px 0px;
-}
-}
-   
-</style>
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
+    <div class="container pb-5" style="padding-top: 6rem;">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h1 class="h4">Verify your email</h1>
+                        <p>Enter the verification code for {{ auth()->user()->email }}.</p>
 
-            <div class="card">
-                <p class="text-danger fw-bold text-center my-2 fs-5 ">A verification code is sent to your registered email , Please complete the registration proccess</p>
-                <div class="card-body">
-                     @if ($message = Session::get('status'))
-<div class="alert alert-success " role="alert">
-  <strong>{{ $message }}</strong>
- 
-</div>
-@endif
-                    <form method="POST" action="/verify_code">
-                        @csrf
+                        @if(session('verification_email_sent') === true)
+                            <p class="alert alert-success" role="status">Verification email sent. Check your inbox and spam folder.</p>
+                        @elseif(session('verification_email_sent') === false)
+                            <p class="alert alert-warning" role="alert">We couldn’t send your verification email. Your account is saved. Try sending the code again.</p>
+                        @endif
 
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Verification Code') }}</label>
-                            <input type="hidden" class="user-email" value="{{ Auth::user()->email }}">
-                            <div class="col-md-6">
-                                <input id="inputelement" type="text" class="form-control @error('code') is-invalid @enderror" name="code" value="{{ old('code') }}" required autocomplete="code" autofocus>
+                        <form method="POST" action="{{ route('verifyemail') }}">
+                            @csrf
+                            <label for="verification-code" class="form-label">Verification code</label>
+                            <input id="verification-code" type="text" name="code" value="{{ old('code') }}"
+                                   class="form-control @error('code') is-invalid @enderror"
+                                   inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+                            @error('code')
+                                <span class="invalid-feedback" role="alert">{{ $message }}</span>
+                            @enderror
+                            <button type="submit" class="btn btn-danger mt-3">Verify email</button>
+                        </form>
 
-                                @error('code')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-8 offset-md-4 login-footer">
-                                <button type="submit" class="btn btn-danger" id="subbtn">
-                                    {{ __('Submit') }}
-                                </button>
-                                <a class="btn btn-link not-received" href="{{ route('login') }}">
-                                    {{ __('Back to Login') }}
-                                </a>
-                            </div>
-                        </div>
-                    </form>
-                      <center><br>
-                        <a href="/contact_us"><h6 class="btn btn-sm btn-warning">TROUBLE TO LOGIN</h6></a>
-                      </center>
+                        <form method="POST" action="{{ route('verification.resend-code') }}" class="mt-2">
+                            @csrf
+                            <button type="submit" class="btn btn-link px-0">Resend verification email</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-@endsection
-
-@section('scripts')
-
-<script>
-$(document).ready(function() {
-    // Enable or disable submit button based on input value
-    var inputelement = document.getElementById('inputelement');
-    var button = document.getElementById('subbtn');
-    button.disabled = true;
-
-    inputelement.addEventListener("input", function(event) {
-        var otpvalue = inputelement.value.trim();
-        button.disabled = otpvalue.length === 0;
-    });
-
-    // Handle "Not Received" link
-    $('.not-received').click(function(event) {
-        event.preventDefault();
-        // Redirect to login page
-        window.location.href = $(this).attr('href');
-    });
-
-    // Detect back button press
-    window.onpopstate = function(event) {
-        // Redirect to login page
-        window.location.href = "{{ route('login') }}";
-    };
-});
-</script>
 @endsection
