@@ -30,6 +30,7 @@ if [ "$DB_CONNECTION" = sqlite ]; then
 fi
 
 runuser -u www-data -- php artisan migrate --force --no-interaction
+runuser -u www-data -- php artisan db:seed --class=AdminSeeder --force --no-interaction
 
 if [ "${RENDER_DEMO_DATA:-false}" = true ]; then
     if [ "$DB_CONNECTION" != sqlite ]; then

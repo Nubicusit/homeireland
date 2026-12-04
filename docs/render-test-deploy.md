@@ -13,13 +13,11 @@ SQLite and uploaded files use the free service’s ephemeral filesystem. Restart
 
 ## Styles and asset URLs
 
-The Render image serves assets from the current site’s HTTPS origin. In the Render service’s **Environment** tab, leave `ASSET_URL` unset unless you use a separate asset host. Remove an inherited `ASSET_URL` pointing to `homeireland.ie/public`, then redeploy the service. Open the page again and check that `/website/css/style.css` responds with CSS on the Render domain.
+The Render image serves assets from the current site’s HTTPS origin. In the Render service’s **Environment** tab, set `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD`. Use a unique password with 16 to 72 bytes. Save the variables and deploy the latest commit from `fix/backend-reliability`.
 
-For a separate legacy installation that serves assets through a `/public` subpath, set its `ASSET_URL` to that installation’s asset base.
+On startup the container runs `php artisan migrate --force`, then `php artisan db:seed --class=AdminSeeder --force`. Once the service is **Live**, sign in at `/login` with those credentials and open `/admin`. If the service came from the original Blueprint, the existing `RENDER_DEMO_ADMIN_EMAIL` and `RENDER_DEMO_ADMIN_PASSWORD` pair is accepted as a fallback.
 
-## Test the admin panel
-
-In the Render service’s **Environment** tab, add `RENDER_DEMO_ADMIN_EMAIL` and `RENDER_DEMO_ADMIN_PASSWORD` with a password of at least 16 characters. Redeploy, sign in at `/login`, and open `/admin`. The bootstrap creates the account when its email is absent. Change an existing test account’s password using the application.
+The seeder creates an admin once per database and preserves existing credentials. Use a fresh email if the address is already registered as a regular user. Keep the environment variables on a free SQLite deployment so startup can recreate the administrator if the filesystem resets.
 
 ## Run the same image locally
 

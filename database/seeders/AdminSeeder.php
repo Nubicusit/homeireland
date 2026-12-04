@@ -1,38 +1,53 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
+use App\Constants\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@gmail.com'],
-            [
-                'name' => 'Home Ireland',
-                'password' => Hash::make('Admin123'),
-                'phone' => '34567789',
-                'whatsapp' => '3434565656',
-                'code' => 0,
-                'codew' => 0,
-                'address' => 'ireland',
-                'role' => 'admin',
-                'status' => '1',
-                'is_admin' => 1,
-                'verified' => '1',
-                'type_of_seller' => 'property',
-                'email_verified_at' => now(),
-            ]
-        );
+        $email = getenv('ADMIN_SEED_EMAIL') ?: '';
+        $password = getenv('ADMIN_SEED_PASSWORD') ?: '';
+        if ($email === '' && $password === '') {
+            $email = getenv('RENDER_DEMO_ADMIN_EMAIL') ?: '';
+            $password = getenv('RENDER_DEMO_ADMIN_PASSWORD') ?: '';
+        }
+        if ($email === '' && $password === '') {
+            return;
+        }
+
+        $email = strtolower(trim($email));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 16 || strlen($password) > 72) {
+            throw new RuntimeException('Admin seeding requires a valid email and a password between 16 and 72 bytes.');
+        }
+
+        $admin = User::where('email', $email)->first();
+        if ($admin) {
+            if (!$admin->isAdmin()) {
+                throw new RuntimeException('The configured admin email belongs to a non-admin account. Use a different email.');
+            }
+
+            return;
+        }
+
+        $admin = new User();
+        $admin->forceFill([
+            'name' => 'HomeIreland Administrator',
+            'email' => $email,
+            'password' => Hash::make($password),
+            'role' => Role::ADMIN,
+            'status' => 1,
+            'is_admin' => true,
+            'verified' => 1,
+            'email_verified_at' => now(),
+        ])->save();
     }
 }
-
