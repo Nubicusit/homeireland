@@ -27,7 +27,12 @@ The seeder creates an admin once per database and preserves existing credentials
 
 With a Resend key configured, verification uses the provider’s HTTPS API on port 443 even when `MAIL_MAILER=array`. Render’s free web services block outbound SMTP on ports 25, 465, and 587. A configured SMTP mailer remains an option on hosts that allow it when the Resend key is absent. This HTTPS setup covers registration and verification-code resend.
 
-Check the Render startup logs for `AdminSeeder created a verified administrator.` or `AdminSeeder found an existing administrator. Credentials preserved.`. If the logs show that seeding was skipped, set both admin variables and redeploy. If you have access to Render Shell, you can run `php artisan db:seed --class=AdminSeeder --force` after setting them.
+Check the Render startup logs for `AdminSeeder created a verified administrator.` or `AdminSeeder found an existing administrator. Credentials preserved.`. If the logs show that seeding was skipped, set both admin variables and redeploy. If you have Render Shell access and use the Blueprint’s default SQLite database, run the following command after setting the admin credentials. For a custom database, use the same connection settings as the web service.
+
+```bash
+DB_CONNECTION=sqlite DB_DATABASE=/var/www/html/storage/app/render.sqlite \
+  php artisan db:seed --class=AdminSeeder --force
+```
 
 ## Run the same image locally
 
