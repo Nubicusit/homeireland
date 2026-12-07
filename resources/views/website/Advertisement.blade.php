@@ -173,6 +173,11 @@
     </button>
 </div>
 <!--============================BANNER ENDS=================================-->
+<div class="container my-4 text-center">
+    <a href="{{ route('add_ad') }}" class="btn btn-danger fw-bold" style="color: #fff !important">
+        Create an Advertisement
+    </a>
+</div>
 <!--============================STEP START=================================-->
 <Section id="step">
     <div class="row">

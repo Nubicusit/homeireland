@@ -58,10 +58,6 @@ body{
     background:#d3111a;
     border-radius: 6px;
   }
- .mainbanner ,.hero
- {
-     height:200px !important;
- }
  .aditemin{
      margin:10px !important;
  }
@@ -73,25 +69,14 @@ body{
      border:1px red solid;
  }
  @media (min-width: 600px) {
- .banner-in-container
- {
-     margin-top:50px;
- }
  #viewBtn{
      margin-left:500px;
  }
  }
   @media (max-width: 600px) {
- .banner-in-container
- {
-     /*margin-top:10px;*/
- }
  .resp_hide_div
  {
    display:none;  
- }
- .maindescc{
-     display:none;
  }
  }
    @media (max-width: 600px) {
@@ -135,43 +120,11 @@ body{
      height:350px;
  }
 
-.banner-in-container
-{
-   /*opacity:0.5; */
-   padding-top:115px !important;
-   padding-left:150px !important;
-}
-.line  {
-    display:none;
-}
-.hero .item-automobiles
-{
-    margin:5px;
-    font-size:12px;
-    opacity:1;
-}
-.hero .item-properties 
-{
-    margin:5px;
-    font-size:10px;
-    opacity:1 !important;
-   
-}
 .property-item.highlight {
     background-color: #ffffe0; /* Light yellow background */
 }
 
 @media only screen and (max-width: 700px) {
-    .banner-in-container
-{
-   /*opacity:0.5; */
-   padding-top:115px !important;
-   padding-left:0px !important;
-}
-.item-automobiles
-{
-    left: 1% !important
-}
 .property-item{
   border-radius: 10px;
   border:2px ridge #875c5c26;
@@ -210,12 +163,6 @@ body{
     {
         display:none;
     }
-     .banner-in-container
-{
-   /*opacity:0.5; */
-   /*padding-top:10px !important;*/
-   /*padding-left:0px !important;*/
-}
 .item-properties
 {
     width:300px;
@@ -240,76 +187,98 @@ body{
 
 }
 }
-.mainbtn {
-  background: linear-gradient(to bottom right, #cb092b, #950707);
-  border: 0;
-  border-radius: 5px;
-  color: #FFFFFF;
-  cursor: pointer;
-  display: inline-block;
-  font-family: -apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 2.5;
-  outline: transparent;
-  padding: 2px 1rem;
-  text-align: center;
-  text-decoration: none;
-  transition: box-shadow .2s ease-in-out;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  white-space: nowrap;
-  margin: 5px;
-  width: 140px;
-  text-transform: uppercase;
+.hero.home-hero {
+    height: auto !important;
+    min-height: 0;
+    isolation: isolate;
+    background: linear-gradient(110deg, #15105c, #36145c);
 }
 
-.mainbtn:not([disabled]):focus {
-  box-shadow: 0 0 .25rem rgba(0, 0, 0, 0.5), -.125rem -.125rem 1rem rgba(239, 71, 101, 0.5), .125rem .125rem 1rem rgba(255, 154, 90, 0.5);
+.home-hero-media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-.mainbtn:not([disabled]):hover {
-  box-shadow: 0 0 .25rem rgba(0, 0, 0, 0.5), -.125rem -.125rem 1rem rgba(239, 71, 101, 0.5), .125rem .125rem 1rem rgba(255, 154, 90, 0.5);
+.home-hero-media :is(.tns-outer, .tns-ovh, .tns-inner, .hero-slide, .img) {
+    height: 100%;
+    min-height: 0;
 }
 
-.hdesc{
-  margin-left: 20px !important;
-  color: #fff;
-  font-size: 20px;
-  padding-bottom: 10px;
+.home-hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(14, 12, 58, .8), rgba(14, 12, 58, .3));
 }
 
-@media(min-width:375px){
-  .mainbtn {
-    margin: 1px;
-    width: 120px;
-    font-size: 15px;
-  }
+.home-hero-content {
+    max-width: 36rem;
+    padding-block: clamp(2.75rem, 10vw, 10rem);
+    color: #fff;
 }
 
-@media(min-width:344px){
-  .mainbtn {
-    margin: 1px;
-    width: 118px;
-    font-size: 15px;
-  }
+.home-hero-content h1 {
+    color: inherit;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.12;
+    text-transform: uppercase;
 }
 
-
-@media(min-width:768){
-  .hdesc{
-    text-align: center !important;
-  }
-  .hero .heading {
-    text-align: center !important;
-  }
+.home-hero-content p {
+    margin-block: 1rem 2rem;
+    font-size: clamp(1rem, 2vw, 1.375rem);
 }
 
-.btnBox {
-  display: flex;
-  justify-content: center !important;
-  padding: 10px;
+.home-hero-actions {
+    display: grid;
+    gap: .875rem;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.home-hero-actions > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .875rem;
+}
+
+.home-hero-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    width: clamp(8rem, 12vw, 9.25rem);
+    padding: .5rem .75rem;
+    border-radius: 6px;
+    color: #fff !important;
+    background: linear-gradient(135deg, #cb092b, #950707);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.home-hero-actions a:hover {
+    background: #81061a;
+}
+
+.home-hero-actions a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 575px) {
+    .home-hero-content {
+        text-align: center;
+    }
+
+    .home-hero-actions {
+        margin-inline: auto;
+    }
 }
 
 .heading {
@@ -339,21 +308,6 @@ body{
     }
 }
 
-.regbtn-container{
-    display:flex;
-    justify-content:center;
-}
-
-@media(max-width:677px){
-    #reg{
-    
-    margin-left:7%;
-}
-}
-#reg{
-    
-    margin-left:11%;
-}
 /*.propertyItems*/
 /*{*/
 /*   box-shadow: 0 0 15px 5px rgba(255, 215, 0, 0.75);*/
@@ -381,17 +335,7 @@ body{
     }
 }
 
-@media (max-width: 500px) {
-  .btnBox .mainbtn {
-    font-size: 1.4rem; 
-    padding: 6px 10px; 
-    width: 100%;
-    white-space: normal; 
-    text-align: center;
-  }
-}
- 
-    </style>
+</style>
 <!--=========SID-start========-->
 
 <script type="text/javascript" src="{{ asset('website/js/cookie-consent.js') }}" charset="UTF-8"></script>
@@ -413,113 +357,36 @@ cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palet
 <a href="#" id="open_preferences_center">Update cookies preferences</a>
 
 
-  <div class="hero">
-      <div class="hero-slide">
-        @forelse($banners as $banner)
-       <div 
-          class="img overlay mainbanner lazy-bg"
-          data-src="{{asset('uploads/banner/'.$banner->image)}}" style=" position: relative;"> 
-           @if(isset($banner->url))
-                 <!--<a href="{{$banner->url}}" target="_blank" style="position: absolute;bottom: 20px;right: 20px; z-index: 1;"><button class="btn btn-primary">{{$banner->button_text}}</button>-->
-                 <!--</a>-->
-          @endif
-       </div>
-     
-
-        @empty
-            <div class="img overlay mainbanner" style="background-image: url('{{ asset('website/images/hero_bg_1.jpg') }}')"></div>
-        @endforelse
-      </div>
-      
- <!--<div class="line bg-dark" style="width:100% ;height:10px;"></div>-->
-     
-    <div class=" banner-in-container mt-5 ml-3 mb-5" >
-      <div class="row  ">
-          <!-- just add the transpernt black for the background-color :#00000080-->
-        <div class="box col-lg-9 col-sm-6 mt-5 " style="background-color:#FFFFFF00" >
-            <div class="line bg-light  " ></div>
-  
-          <h2 class="heading" data-aos="fade-up"><b>THE DREAM OF YOUR HOME AWAITS</b></h2>
-          <h5 class="maindescc hdesc">
-            Map-based search. 100% verified listings. Real property pictures.
-          </h5>
-          
-          
-          <div class="btnBox d-flex flex-wrap d-sm-none">
-  <a href="{{url('filter-properties')}}?search_type=all" class="col-4 m-2">
-    <button class="mainbtn" role="button">Properties</button>
-  </a>
-  <a href="{{url('/automobiles')}}" class="col-5 m-2">
-    <button class="mainbtn" role="button">Automobiles</button>
-  </a>
-  <a href="{{url('/Advertisement')}}" class="col-4 m-2">
-    <button class="mainbtn" role="button">Place Ads</button>
-  </a>
-  <a href="{{url('/login')}}" class="col-4 m-2">
-    <button class="mainbtn" role="button">Login</button>
-  </a>
-  <a href="{{url('/register')}}" class="col-4 m-2">
-    <button class="mainbtn" role="button">SignUp</button>
-  </a>
-</div>
-
-
-
-<div class="btnBox d-none d-sm-flex flex-wrap">
-  <a href="{{url('filter-properties')}}?search_type=all" class="m-2">
-    <button class="mainbtn" role="button">Properties</button>
-  </a>
-  <a href="{{url('/automobiles')}}" class="m-2">
-    <button class="mainbtn" role="button">Automobiles</button>
-  </a>
-  <a href="{{url('/Advertisement')}}" class="m-2">
-    <button class="mainbtn" role="button">Place Ads</button>
-  </a>
-  <a href="{{url('/login')}}" class="m-2">
-    <button class="mainbtn" role="button">Login</button>
-  </a>
-  <a href="{{url('/register')}}" class="m-2">
-    <button class="mainbtn" role="button">SignUp</button>
-  </a>
-</div>
-
-          
-          
-         <div class="regbtn-container">
-         
-          <!-- <div class="item-properties ads mainbtn">
-             <a href="{{ url('/login') }}"><span id="reg" class="reg" > Login</span></a>
-          </div>
-          
-          <div class="item-properties ads mainbtn">
-             <a href="{{ url('/register') }}"><span id="reg" class="reg"> SignUp </span></a>
-          </div> -->
-          </div>
-         
-          
-<!--          <div class="btnBox">-->
-<!--    <div class="item-properties ads d-flex align-items-center justify-content-center" style="border-radius:50px;height:55px;width:140px;">-->
-<!--        <a href="{{url('/')}}" class="w-100 text-center"><span class="">Properties</span></a>-->
-<!--    </div>-->
-
-<!--    <div class="item-properties ads d-flex align-items-center justify-content-center" style="border-radius:50px;height:55px;width:140px;">-->
-<!--        <a href="{{url('/Advertisement')}}" class="w-100 text-center"><span class="">Place Ads</span></a>-->
-<!--    </div>-->
-
-<!--    <div class="item-properties ads d-flex align-items-center justify-content-center" style="border-radius:50px;height:55px;width:140px;">-->
-<!--        <a href="{{url('/automobiles')}}" class="w-100 text-center"><span class="">Automobiles</span></a>-->
-<!--    </div>-->
-<!--</div>-->
-
-          
-              </div>
-            </div>
-          </div>
+<section class="hero home-hero" aria-labelledby="home-hero-title">
+    <div class="home-hero-media" aria-hidden="true">
+        <div class="hero-slide">
+            @forelse ($banners as $banner)
+                <div class="img lazy-bg" data-src="{{ asset('uploads/banner/' . $banner->image) }}"></div>
+            @empty
+                <div class="img" style="background-image: url('{{ asset('website/images/hero_bg_1.jpg') }}')"></div>
+            @endforelse
         </div>
-      
-      </div>
     </div>
-  </div>
+    <div class="container">
+        <div class="home-hero-content">
+            <h1 id="home-hero-title">The dream of your home awaits</h1>
+            <p>Map-based search. 100% verified listings. Real property pictures.</p>
+            <nav class="home-hero-actions" aria-label="HomeIreland quick links">
+                <div>
+                    <a href="{{ route('properties.filter', ['search_type' => 'all']) }}">Properties</a>
+                    <a href="{{ route('automobiles.browse') }}">Automobiles</a>
+                    <a href="{{ route('Advertisement') }}">Place Ads</a>
+                </div>
+                @guest
+                    <div>
+                        <a href="{{ route('login') }}">Login</a>
+                        <a href="{{ route('register') }}">Sign Up</a>
+                    </div>
+                @endguest
+            </nav>
+        </div>
+    </div>
+</section>
   <!--about-->
  
 
