@@ -32,12 +32,16 @@ use App\Models\Facility;
 use App\Models\Term;
 use Illuminate\Support\Facades\Crypt;
 use App\Contracts\AdminServiceInterface;
+use App\Contracts\CacheServiceInterface;
 use App\Support\LegacyTableName;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
     public function __construct(
-        private AdminServiceInterface $adminService
+        private AdminServiceInterface $adminService,
+        private CacheServiceInterface $cache,
     ) {
     }
 
@@ -55,29 +59,37 @@ class AdminController extends Controller
 
     public function addbanners(Request $request)
     {
-        if ($request['id'] == NULL) {
+        $data = $request->validate([
+            'id' => ['nullable', 'integer', 'exists:banners,id'],
+            'page' => ['required', Rule::in(['property', 'automobile'])],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
+            'button_text' => ['nullable', 'required_with:button_url', 'string', 'max:100'],
+            'button_url' => ['nullable', 'required_with:button_text', 'string', 'max:2048', function ($attribute, $value, $fail) {
+                if (! Banner::isButtonUrl($value)) {
+                    $fail('Enter an HTTP or HTTPS URL, or a site path such as /automobiles.');
+                }
+            }],
+            'image' => ['required_without:id', 'image', 'mimes:jpeg,png,gif,webp', 'max:5120'],
+        ]);
 
-            $banner = new Banner();
-        } else {
-
-            $id = $request['id'];
-            $banner = Banner::find($id);
+        $banner = isset($data['id']) ? Banner::findOrFail($data['id']) : new Banner();
+        if (! $banner->exists) {
+            $banner->status = 'active';
         }
-
-        if (isset($request->image)) {
+        if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $imageName = Str::uuid() . '.' . $image->extension();
             $image->move(public_path('uploads/banner'), $imageName);
             $banner->image = $imageName;
         }
-        $banner->page = $request['page'];
-        $banner->sort_order = $request['sort_order'];
-        $banner->status = 'active';
-        $banner->button_text = $request['button_text'];
-        $banner->url = $request['button_url'];
+        $banner->page = $data['page'];
+        $banner->sort_order = $data['sort_order'] ?? null;
+        $banner->button_text = $data['button_text'] ?? null;
+        $banner->url = $data['button_url'] ?? null;
         $banner->save();
-        Session::put('confirm', 'done');
-        return back();
+        $this->cache->flushAdvertisements();
+
+        return redirect()->route('admin.banners')->with('success', 'Banner saved.');
     }
 
     public function ads(Request $request)
@@ -154,7 +166,9 @@ class AdminController extends Controller
         $findid = $request['findid'];
         $data = array('status' => $val);
         if ($modal == 'Banner') {
+            $request->validate(['findid' => 'required|integer|exists:banners,id', 'val' => 'required|in:active,inactive']);
             Banner::where('id', $findid)->update($data);
+            $this->cache->flushAdvertisements();
         }
         if ($modal == 'Testimonial') {
             Testimonial::where('id', $findid)->update($data);
@@ -190,6 +204,7 @@ class AdminController extends Controller
         }
         if ($modal == 'Banner') {
             Banner::where('id', $findid)->delete();
+            $this->cache->flushAdvertisements();
         }
         if ($modal == 'Testimonial') {
 
@@ -227,7 +242,9 @@ class AdminController extends Controller
         $findid = $request['findid'];
         $data = array('sort_order' => $val);
         if ($modal == 'Banner') {
+            $request->validate(['findid' => 'required|integer|exists:banners,id', 'val' => 'nullable|integer|min:0|max:2147483647']);
             Banner::where('id', $findid)->update($data);
+            $this->cache->flushAdvertisements();
         }
     }
 

@@ -30,7 +30,8 @@ class AdvertisementService implements AdvertisementServiceInterface
             return Banner::query()
                 ->where('status', 'active')
                 ->where('page', $page)
-                ->orderBy('sort_order', 'asc')
+                ->orderByRaw('COALESCE(sort_order, 0) + 0')
+                ->orderBy('id')
                 ->get();
         });
     }

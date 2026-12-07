@@ -272,10 +272,7 @@ overflow-y:scroll;
         <div 
           class="img overlay mainbanner lazy-bg"
           style=" position: relative;background-image: url('{{asset('uploads/banner/'.$banner->image)}}');"> 
-            @if(isset($banner->url))
-                  <!--<a href="{{$banner->url}}" target="_blank" style="position: absolute;bottom: 20px;right: 20px; z-index: 1;"><button class="btn btn-primary">{{$banner->button_text}}</button>-->
-                  <!--</a>-->
-            @endif
+            @include('website.partials.banner-link')
         </div>
         @endforeach
       </div>

@@ -179,8 +179,8 @@ Route::get('/get_api', function()
         Route::get('/payments_history_admin', [AdminController::class, 'payments_history_admin'])->middleware('admin'); 
         Route::get('/ads_enquiry_delete/{id}', [AdminController::class, 'ads_enquiry_delete'])->middleware('admin'); 
         Route::get('/ads_enquiry', [AdminController::class, 'ads_enquiry'])->middleware('admin'); 
-        Route::get('/banners', [AdminController::class, 'banners'])->middleware('admin'); 
-        Route::post('/addbanners', [AdminController::class, 'addbanners'])->middleware('admin'); 
+        Route::get('/banners', [AdminController::class, 'banners'])->name('admin.banners');
+        Route::post('/addbanners', [AdminController::class, 'addbanners'])->name('admin.banners.save');
         Route::get('/properties', [AdminController::class, 'properties'])->middleware('admin'); 
         Route::get('/properties_Subscription', [AdminController::class, 'properties_Subscription'])->middleware('admin');
         Route::get('/Advertisement_page', [AdminController::class,'Advertisement_page'])->middleware('admin');

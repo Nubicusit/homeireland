@@ -194,6 +194,10 @@ body{
     background: linear-gradient(110deg, #15105c, #36145c);
 }
 
+.home-hero:has(.banner-slide-link) {
+    padding-bottom: 4.5rem;
+}
+
 .home-hero-media {
     position: absolute;
     inset: 0;
@@ -206,10 +210,7 @@ body{
     min-height: 0;
 }
 
-.home-hero-media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
+.home-hero-media .img.overlay::before {
     background: linear-gradient(90deg, rgba(14, 12, 58, .8), rgba(14, 12, 58, .3));
 }
 
@@ -358,12 +359,14 @@ cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palet
 
 
 <section class="hero home-hero" aria-labelledby="home-hero-title">
-    <div class="home-hero-media" aria-hidden="true">
+    <div class="home-hero-media">
         <div class="hero-slide">
             @forelse ($banners as $banner)
-                <div class="img lazy-bg" data-src="{{ asset('uploads/banner/' . $banner->image) }}"></div>
+                <div class="img overlay lazy-bg" data-src="{{ asset('uploads/banner/' . $banner->image) }}">
+                    @include('website.partials.banner-link')
+                </div>
             @empty
-                <div class="img" style="background-image: url('{{ asset('website/images/hero_bg_1.jpg') }}')"></div>
+                <div class="img overlay" style="background-image: url('{{ asset('website/images/hero_bg_1.jpg') }}')"></div>
             @endforelse
         </div>
     </div>

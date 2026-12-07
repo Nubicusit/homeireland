@@ -114,6 +114,23 @@ a {
 .site-nav{
     z-index:50;
 }
+.hero-slide .banner-slide-link {
+    position: absolute;
+    inset: auto 1rem 1rem auto;
+    z-index: 2;
+    color: #fff !important;
+    pointer-events: auto;
+    max-width: calc(100% - 2rem);
+    overflow-wrap: anywhere;
+}
+.hero-slide .banner-slide-link:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+.hero-slide:not(.tns-slider) .img:not(:first-child) .banner-slide-link,
+.hero-slide .img[aria-hidden="true"] .banner-slide-link {
+    visibility: hidden;
+}
 @media only screen and (max-width: 600px){
     .slides{
         display:inline-flex!important;
