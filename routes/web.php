@@ -56,7 +56,7 @@ Route::get('/stamp-image', [HomeController::class, 'stampImage'])->name('stamp-i
 Route::get('/uploads/fetchpropertiimage{image}', [HomeController::class, 'fetchpropertiimage']);
 Route::get('/uploads/fetchpropertishowimage{image}', [HomeController::class, 'fetchpropertishowimage']);
 Route::get('/uploads/fetchautoimage{image}', [HomeController::class, 'fetchautoimage']);
-Route::get('/automobiles', [HomeController::class, 'automobiles']);
+Route::get('/automobiles', [HomeController::class, 'automobiles'])->name('automobiles.browse');
 ///get brandmodels details_store
 
 
@@ -87,7 +87,7 @@ Route::post('/upload-city', [HomeController::class, 'upload_city']);
 Route::post('/sub-prop-enq', [HomeController::class, 'sub_prop_enq']);
 Route::get('/filter-slots', [HomeController::class, 'parking_slots']);
 Route::post('/set-cat-session', [HomeController::class, 'set_cat_session']);
-Route::get('/filter-properties', [HomeController::class, 'filterproperties']);
+Route::get('/filter-properties', [HomeController::class, 'filterproperties'])->name('properties.filter');
 Route::get('/view_needed', [HomeController::class, 'view_needed']);
 Route::get('/filter-properties-in', [HomeController::class, 'filterproperties']);
 Route::post('/get_brand_model', [HomeController::class, 'get_brand_model'])->name('get_brand_model');

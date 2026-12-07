@@ -6,6 +6,7 @@ HomeIreland is a Laravel 10 application for browsing property, vehicles, and par
 
 | Area | Changes |
 | --- | --- |
+| Homepage | Restored the Properties, Automobiles, Place Ads, Login, and Sign Up buttons for mobile and desktop. Place Ads opens the public advertising page, where visitors can start an advertisement and return to the ad setup after signing in. |
 | Frontend | Fixed mobile menus, keyboard dismissal, the property share dialog, and the advertisement carousel. Site and panel pages load key scripts, icons, and fonts from local assets. |
 | Responsive panels | Fixed narrow-screen dashboard and admin layouts, made account menus keyboard accessible, restored support chat and admin replies, and connected vehicle navigation categories to search filters. |
 | Search and listings | Property filters persist through pagination, and browsing all listings clears the previous category. Vehicle make, model, and year filters work independently, and result cards open the matching listing. Parking search and detail pages work with the migrated database schema. |

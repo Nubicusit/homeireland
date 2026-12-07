@@ -10,6 +10,47 @@ use Tests\LocalDatabaseTestCase;
 
 class PublicListingFrontendTest extends LocalDatabaseTestCase
 {
+    public function test_homepage_quick_links_open_their_public_destinations(): void
+    {
+        $homepage = $this->get('/')->assertOk();
+        $document = new \DOMDocument();
+        $document->loadHTML($homepage->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $links = (new \DOMXPath($document))->query('//nav[@aria-label="HomeIreland quick links"]//a');
+        $destinations = [];
+
+        foreach ($links as $link) {
+            $destinations[trim($link->textContent)] = $link->getAttribute('href');
+        }
+
+        $this->assertCount(5, $links);
+        $this->assertSame([
+            'Properties' => url('/filter-properties?search_type=all'),
+            'Automobiles' => url('/automobiles'),
+            'Place Ads' => url('/Advertisement'),
+            'Login' => url('/login'),
+            'Sign Up' => url('/register'),
+        ], $destinations);
+
+        foreach ($destinations as $destination) {
+            $this->get($destination)->assertOk();
+        }
+    }
+
+    public function test_place_ads_opens_the_authenticated_advertisement_flow_after_login(): void
+    {
+        $user = User::factory()->create(['status' => 1]);
+
+        $this->get(route('Advertisement'))->assertOk()
+            ->assertSee('href="' . route('add_ad') . '"', false)
+            ->assertSee('Create an Advertisement');
+
+        $this->get(route('add_ad'))->assertRedirect(route('login'));
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('add_ad'));
+        $this->followingRedirects()->get(route('add_ad'))->assertOk()
+            ->assertViewIs('panel.Advertisements.Advertisement');
+    }
+
     public function test_property_filters_survive_pagination_and_browse_all_clears_the_category(): void
     {
         $owner = User::factory()->create();
